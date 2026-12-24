@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-holiday="xmas">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Atomic 2 Games: Studio Edition</title>
+  <style>
+    /* ==========================================
+       1. SHARED THEME TOKENS (studio-tuner-theme)
+       ========================================== */
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #07080c;
+      --bg-grad: radial-gradient(circle at 50% 0%, #192238 0%, #07080c 72%);
+      --surface-bg: rgba(15, 21, 34, 0.78);
+      --surface-border: rgba(148, 163, 184, 0.18);
+      --table-border: rgba(148, 163, 184, 0.22);
+      --text-main: #f4f6fb;
+      --text-muted: #94a3b8;
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.45);
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --overlay-bg: rgba(7, 8, 12, 0.88);
+      --card-bg: #f8fafc;
+      --card-border: rgba(15, 23, 42, 0.22);
+      --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+      --card-red: #dc2626;
+      --card-black: #0f172a;
+      --back-border: rgba(148, 163, 184, 0.48);
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #b8c5d6;
+      --bg-grad: radial-gradient(circle at 50% 0%, #dce4ef 0%, #9fb0c6 78%);
+      --surface-bg: rgba(255, 255, 255, 0.88);
+      --surface-border: rgba(15, 23, 42, 0.28);
+      --table-border: rgba(15, 23, 42, 0.28);
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --accent: #059669;
+      --accent-glow: rgba(5, 150, 105, 0.35);
+      --warn: #b45309;
+      --danger: #dc2626;
+      --overlay-bg: rgba(203, 213, 225, 0.92);
+      --card-bg: #ffffff;
+      --card-border: rgba(15, 23, 42, 0.36);
+      --card-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
+      --card-red: #dc2626;
+      --card-black: #0f172a;
+      --back-border: rgba(15, 23, 42, 0.48);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      touch-action: none;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-base);
+      background-image: var(--bg-grad);
+      color: var(--text-main);
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 10px 12px;
+      gap: 8px;
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================
+       2. CENTERED STUDIO HEADER + CONTROLS
+       ========================================== */
+    .app-header {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .status-led {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+      transition: background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .status-led.is-streak {
+      background: var(--warn);
+      box-shadow: 0 0 12px var(--warn);
+      animation: ledPulse 1s ease-in-out infinite;
+    }
+    .status-led.is-over {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      line-height: 1.05;
+      text-transform: uppercase;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-main);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+    .icon-btn:hover { background: rgba(148, 163, 184, 0.18); }
+    .icon-btn:active { transform: scale(0.88); }
+    .icon-btn:disabled { opacity: 0.3; cursor: default; }
+
+    /* ==========================================
+       3. 4-COLUMN BORDERED STATS ROW
+       ========================================== */
+    .stats-row {
+      width: 100%;
+      max-width: 520px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      text-align: center;
+      padding: 7px 6px;
+      border-radius: 14px;
+      background: var(--surface-bg);
+      border: 1.5px solid var(--surface-border);
+      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .stats-row > div:not(:last-child),
+    .stats-row > button:not(:last-child) {
+      border-right: 1px solid var(--surface-border);
+    }
+
+    .stat-btn {
+      background: transparent;
+      border: none;
+      color: inherit;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .stat-btn:active { transform: scale(0.95); }
+
+    .stat-label {
+      font-size: 8.5px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.25;
+      margin-top: 1px;
+    }
+    .stat-accent { color: var(--accent); }
+    .stat-warn { color: var(--warn); }
+
+    /* ==========================================
+       4. SCENIC PLAYFIELD & BOARD
+       ========================================== */
+    .stage-frame {
+      position: relative;
+      width: 100%;
+      max-width: 520px;
+      flex: 1;
+      min-height: 0;
+      border-radius: 20px;
+      border: 1.5px solid var(--table-border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 12px 10px 14px;
+      box-shadow: 0 16px 36px rgba(2, 6, 23, 0.34);
+    }
+
+    .scene-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .scene-bg svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, transparent 32%, rgba(2, 6, 23, 0.45) 100%);
+    }
+
+    .board-area {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* Stock & Active/Waste Dock */
+    .dock {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(22px, 8vw, 48px);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .pile-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .pile-label {
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      color: rgba(248, 250, 252, 0.85);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
+    }
+
+    .pile-box {
+      position: relative;
+      width: var(--card-w, 54px);
+      height: var(--card-h, 76px);
+      border-radius: 9px;
+      background: rgba(15, 23, 42, 0.36);
+      border: 1.5px dashed rgba(248, 250, 252, 0.36);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pile-box.drop-ok {
+      border-color: #34d399;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55), 0 0 22px rgba(16, 185, 129, 0.55);
+      transform: scale(1.06);
+    }
+
+    .pile-box.drop-bad {
+      border-color: #f87171;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.55);
+    }
+
+    .pile-count {
+      position: absolute;
+      bottom: -6px;
+      right: -8px;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 1.5px solid rgba(255, 255, 255, 0.4);
+      color: #f8fafc;
+      font-size: 10px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* ==========================================
+       5. PLAYING CARDS & ORNAMENTAL BACKS
+       ========================================== */
+    .card {
+      position: absolute;
+      width: var(--card-w, 54px);
+      height: var(--card-h, 76px);
+      border-radius: 9px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      touch-action: none;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .card.red { color: var(--card-red); }
+    .card.black { color: var(--card-black); }
+
+    .card.face-down {
+      background-image:
+        repeating-linear-gradient(45deg, transparent 0px, transparent 5px, rgba(255, 255, 255, 0.1) 5px, rgba(255, 255, 255, 0.1) 7px),
+        repeating-linear-gradient(-45deg, transparent 0px, transparent 5px, rgba(255, 255, 255, 0.1) 5px, rgba(255, 255, 255, 0.1) 7px),
+        linear-gradient(155deg, #1e3a5f 0%, #0f172a 100%);
+      border: 1.5px solid var(--back-border);
+      cursor: default;
+    }
+
+    .card.face-down::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 5px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    .card.face-down::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      pointer-events: none;
+    }
+
+    .card.playable {
+      cursor: grab;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.44);
+    }
+
+    .card.playable:hover {
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), 0 0 0 1.5px rgba(16, 185, 129, 0.45);
+    }
+
+    .card.is-match-hint {
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.44), 0 0 0 2px rgba(253, 224, 71, 0.72);
+    }
+
+    .card.shake {
+      animation: cardShake 0.24s ease;
+    }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .card-corner {
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      right: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .card-rank {
+      font-size: clamp(12px, 3.6vw, 17px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .card-suit-sm {
+      font-size: clamp(10px, 3vw, 14px);
+      font-weight: 800;
+    }
+
+    .card-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 22%;
+      font-size: clamp(20px, 6.2vw, 32px);
+      opacity: 0.92;
+      pointer-events: none;
+    }
+
+    .deal-in {
+      animation: dealPop 0.34s cubic-bezier(0.22, 1.2, 0.36, 1) backwards;
+    }
+
+    @keyframes dealPop {
+      from { opacity: 0; transform: translateY(-22px) scale(0.84); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Drag Ghost */
+    .drag-proxy {
+      position: fixed;
+      z-index: 1000;
+      pointer-events: none;
+      margin: 0;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.52));
+      transition: none !important;
+    }
+
+    /* ==========================================
+       6. GRAND HARVEST 3D MID-AIR FLIP & FX
+       ========================================== */
+    .flight-stage {
+      position: fixed;
+      z-index: 1100;
+      pointer-events: none;
+      perspective: 900px;
+      -webkit-perspective: 900px;
+    }
+
+    .flight-card-3d {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .flight-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+
+    .flight-face.front {
+      transform: rotateY(0deg);
+    }
+
+    .flight-face.back {
+      transform: rotateY(180deg);
+    }
+
+    .flight-sparkle {
+      position: fixed;
+      z-index: 1090;
+      border-radius: 9999px;
+      pointer-events: none;
+      background: radial-gradient(circle, #ffffff 0%, #fde047 45%, rgba(245, 158, 11, 0) 78%);
+      box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
+      animation: sparkleFade 0.42s ease-out forwards;
+    }
+
+    @keyframes sparkleFade {
+      0%   { opacity: 0.95; transform: scale(1) translate(0, 0); }
+      100% { opacity: 0; transform: scale(0.2) translate(var(--dx, 0px), var(--dy, 10px)); }
+    }
+
+    .waste-land-bounce {
+      animation: wasteLandBounce 0.28s cubic-bezier(0.22, 1.35, 0.36, 1);
+    }
+
+    @keyframes wasteLandBounce {
+      0%   { transform: scale(1); }
+      35%  { transform: scale(1.16, 0.86); }
+      70%  { transform: scale(0.95, 1.06); }
+      100% { transform: scale(1); }
+    }
+
+    .waste-shockwave {
+      position: fixed;
+      z-index: 1080;
+      border-radius: 9999px;
+      border: 2.5px solid #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.75);
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(0.4);
+      animation: shockwaveExpand 0.42s ease-out forwards;
+    }
+
+    @keyframes shockwaveExpand {
+      0%   { opacity: 0.92; transform: translate(-50%, -50%) scale(0.4); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(2.1); }
+    }
+
+    .float-popup {
+      position: fixed;
+      z-index: 1150;
+      pointer-events: none;
+      font-size: 16px;
+      font-weight: 900;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+      transform: translate(-50%, -50%);
+      animation: popupRise 0.78s ease-out forwards;
+      white-space: nowrap;
+    }
+
+    @keyframes popupRise {
+      0%   { opacity: 1; transform: translate(-50%, -20%) scale(0.85); }
+      30%  { opacity: 1; transform: translate(-50%, -85%) scale(1.12); }
+      100% { opacity: 0; transform: translate(-50%, -155%) scale(1); }
+    }
+
+    /* ==========================================
+       7. OVERLAY (WIN / OUT OF MOVES)
+       ========================================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--overlay-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+      z-index: 1300;
+    }
+    .overlay.hidden { display: none; }
+
+    .overlay-title {
+      margin: 0;
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+    }
+
+    .overlay-sub {
+      margin: 0 0 8px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      white-space: pre-line;
+    }
+
+    .overlay-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, #34d399 0%, #10b981 60%, #059669 100%);
+      border: 1px solid #6ee7b7;
+      box-shadow: 0 4px 0 #047857, 0 8px 18px rgba(16, 185, 129, 0.32);
+      color: #022c22;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 12px 26px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #047857;
+    }
+
+    .btn-secondary {
+      background: var(--surface-bg);
+      border: 1.5px solid var(--surface-border);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 12px 22px;
+      border-radius: 14px;
+      cursor: pointer;
+    }
+    .btn-secondary:active {
+      transform: translateY(2px);
+    }
+
+    /* ==========================================
+       8. CHRISTMAS / HOLIDAY THEME OVERRIDES
+       ========================================== */
+    html[data-holiday="xmas"] {
+      --back-border: rgba(251, 191, 36, 0.72);
+    }
+
+    html[data-holiday="xmas"] .card.face-down {
+      background-image:
+        repeating-linear-gradient(45deg, transparent 0px, transparent 5px, rgba(251, 191, 36, 0.24) 5px, rgba(251, 191, 36, 0.24) 7px),
+        repeating-linear-gradient(-45deg, transparent 0px, transparent 5px, rgba(251, 191, 36, 0.24) 5px, rgba(251, 191, 36, 0.24) 7px),
+        linear-gradient(155deg, #991b1b 0%, #450a0a 52%, #065f46 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.78);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(254, 240, 138, 0.25);
+    }
+
+    html[data-holiday="xmas"] .card.face-down::before {
+      border-color: rgba(253, 224, 71, 0.78);
+    }
+
+    html[data-holiday="xmas"] .card.face-down::after {
+      border-color: rgba(254, 243, 199, 0.36);
+    }
+
+    html[data-holiday="xmas"] #btn-xmas {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(251, 191, 36, 0.65);
+      box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
+    }
+
+    /* Fairy Lights Strip */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 16px;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-around;
+      padding: 0 6px;
+      pointer-events: none;
+      z-index: 950;
+      overflow: hidden;
+    }
+
+    html[data-holiday="xmas"] .fairy-lights {
+      display: flex;
+    }
+
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(30, 41, 59, 0.75) 6%, rgba(30, 41, 59, 0.75) 94%, transparent);
+    }
+
+    .bulb {
+      position: relative;
+      top: 4px;
+      width: 7px;
+      height: 9px;
+      border-radius: 50% 50% 55% 55%;
+      animation: bulbGlow 1.9s ease-in-out infinite alternate;
+    }
+
+    .bulb.b-red  { background: #fb7185; box-shadow: 0 0 9px #ef4444, 0 0 16px rgba(239, 68, 68, 0.55); animation-delay: 0s; }
+    .bulb.b-grn  { background: #4ade80; box-shadow: 0 0 9px #10b981, 0 0 16px rgba(16, 185, 129, 0.55); animation-delay: 0.45s; }
+    .bulb.b-gold { background: #fde047; box-shadow: 0 0 9px #f59e0b, 0 0 16px rgba(245, 158, 11, 0.55); animation-delay: 0.9s; }
+    .bulb.b-ice  { background: #7dd3fc; box-shadow: 0 0 9px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.55); animation-delay: 1.35s; }
+
+    @keyframes bulbGlow {
+      0%   { opacity: 0.52; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Subtle Falling Snow Overlay */
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 940;
+      overflow: hidden;
+      display: none;
+    }
+
+    html[data-holiday="xmas"] .snow-layer {
+      display: block;
+    }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      opacity: 0.35;
+      filter: blur(0.4px);
+      animation: snowFall linear infinite;
+      will-change: transform;
+    }
+
+    html[data-theme="light"] .snowflake {
+      background: #f8fafc;
+      opacity: 0.58;
+      box-shadow: 0 0 4px rgba(15, 23, 42, 0.22);
+    }
+
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -16px, 0); }
+      50%  { transform: translate3d(var(--sway, 16px), 52dvh, 0); }
+      100% { transform: translate3d(calc(var(--sway, 16px) * -0.4), 104dvh, 0); }
+    }
+
+    /* Festive Sparkle & Star Shockwave */
+    html[data-holiday="xmas"] .flight-sparkle.sp-red {
+      background: radial-gradient(circle, #ffffff 0%, #fb7185 45%, rgba(239, 68, 68, 0) 78%);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
+    }
+    html[data-holiday="xmas"] .flight-sparkle.sp-ice {
+      background: radial-gradient(circle, #ffffff 0%, #7dd3fc 45%, rgba(56, 189, 248, 0) 78%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
+    }
+    html[data-holiday="xmas"] .waste-shockwave {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), inset 0 0 12px rgba(251, 113, 133, 0.4);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Festive Fairy Lights & Falling Snow (visible when data-holiday="xmas") -->
+  <div id="fairy-lights" class="fairy-lights" aria-hidden="true"></div>
+  <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
+
+  <!-- 1. Centered Studio Header + Controls -->
+  <header class="app-header">
+    <div class="brand">
+      <span id="status-led" class="status-led" aria-hidden="true"></span>
+      <div>
+        <h1 class="brand-title">ATOMIC 2 GAMES</h1>
+        <p class="brand-sub">STUDIO EDITION</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-restart" type="button" class="icon-btn" title="New Deal" aria-label="New Deal">↺</button>
+      <button id="btn-undo" type="button" class="icon-btn" title="Undo Move" aria-label="Undo Move" disabled>↶</button>
+      <button id="btn-xmas" type="button" class="icon-btn" title="Toggle Christmas Theme" aria-label="Toggle Christmas Theme">🎄</button>
+      <button id="btn-sound" type="button" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
+      <button id="btn-theme" type="button" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">☀️</button>
+    </div>
+  </header>
+
+  <!-- 2. 4-Column Bordered Stats Row -->
+  <section class="stats-row" aria-label="Game Stats">
+    <button id="btn-stage" type="button" class="stat-btn" title="Tap to switch stage layout">
+      <span class="stat-label">Stage</span>
+      <span id="stage-val" class="stat-val mono">1/5</span>
+    </button>
+    <div>
+      <div class="stat-label">Score</div>
+      <div id="score-val" class="stat-val mono stat-accent">0</div>
+    </div>
+    <div>
+      <div class="stat-label">Streak</div>
+      <div id="streak-val" class="stat-val mono stat-warn">0x</div>
+    </div>
+    <div>
+      <div class="stat-label">Best</div>
+      <div id="best-val" class="stat-val mono">0</div>
+    </div>
+  </section>
+
+  <!-- 3. Scenic Playfield -->
+  <main class="stage-frame" aria-label="TriPeaks Playfield">
+    <div id="scene-bg" class="scene-bg" aria-hidden="true"></div>
+    <div class="scene-vignette" aria-hidden="true"></div>
+
+    <div id="board-area" class="board-area">
+      <div id="stage-badge" class="stage-badge">Classic Peaks</div>
+    </div>
+
+    <div class="dock">
+      <div class="pile-wrap">
+        <div id="stock-box" class="pile-box" aria-label="Stock Pile"></div>
+        <span class="pile-label">STOCK</span>
+      </div>
+      <div class="pile-wrap">
+        <div id="waste-box" class="pile-box" aria-label="Active Waste Pile"></div>
+        <span class="pile-label">ACTIVE</span>
+      </div>
+    </div>
+  </main>
+
+  <!-- 4. Win / Out-of-Moves Overlay -->
+  <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true">
+    <h2 id="overlay-title" class="overlay-title">STAGE CLEAR!</h2>
+    <p id="overlay-sub" class="overlay-sub"></p>
+    <div class="overlay-actions">
+      <button id="btn-overlay-undo" type="button" class="btn-secondary">Undo</button>
+      <button id="btn-overlay-primary" type="button" class="btn-primary">Next Stage</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var THEME_KEY = 'studio-tuner-theme';
+      var BEST_KEY = 'tripeaks-best-v1';
+      var XMAS_KEY = 'tripeaks-xmas-v1';
+      var ROUNDS_KEY = 'tripeaks-rounds-v1';
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+
+      var XMAS_SCENES = [
+        'Cozy Cabin',
+        'Aurora Lake',
+        'Gingerbread Village',
+        'Sleigh Night',
+        'Holiday Square'
+      ];
+      var SUITS = [
+        { sym: '♠', color: 'black' },
+        { sym: '♥', color: 'red' },
+        { sym: '♦', color: 'red' },
+        { sym: '♣', color: 'black' }
+      ];
+      var RANKS = ['', 'A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+      // 5 Distinct Handcrafted Layouts (normalized x in [0..9], row in [0..3])
+      var STAGES = [
+        {
+          name: 'Classic Peaks',
+          theme: 'meadow',
+          slots: [
+            { r: 0, x: 1.5 }, { r: 0, x: 4.5 }, { r: 0, x: 7.5 },
+            { r: 1, x: 1.0 }, { r: 1, x: 2.0 }, { r: 1, x: 4.0 }, { r: 1, x: 5.0 }, { r: 1, x: 7.0 }, { r: 1, x: 8.0 },
+            { r: 2, x: 0.5 }, { r: 2, x: 1.5 }, { r: 2, x: 2.5 }, { r: 2, x: 3.5 }, { r: 2, x: 4.5 }, { r: 2, x: 5.5 }, { r: 2, x: 6.5 }, { r: 2, x: 7.5 }, { r: 2, x: 8.5 },
+            { r: 3, x: 0.0 }, { r: 3, x: 1.0 }, { r: 3, x: 2.0 }, { r: 3, x: 3.0 }, { r: 3, x: 4.0 }, { r: 3, x: 5.0 }, { r: 3, x: 6.0 }, { r: 3, x: 7.0 }, { r: 3, x: 8.0 }, { r: 3, x: 9.0 }
+          ]
+        },
+        {
+          name: 'Twin Towers',
+          theme: 'sunset',
+          slots: [
+            { r: 0, x: 1.5 }, { r: 0, x: 2.5 }, { r: 0, x: 6.5 }, { r: 0, x: 7.5 },
+            { r: 1, x: 1.0 }, { r: 1, x: 2.0 }, { r: 1, x: 3.0 }, { r: 1, x: 6.0 }, { r: 1, x: 7.0 }, { r: 1, x: 8.0 },
+            { r: 2, x: 0.5 }, { r: 2, x: 1.5 }, { r: 2, x: 2.5 }, { r: 2, x: 3.5 }, { r: 2, x: 5.5 }, { r: 2, x: 6.5 }, { r: 2, x: 7.5 }, { r: 2, x: 8.5 },
+            { r: 3, x: 0.0 }, { r: 3, x: 1.0 }, { r: 3, x: 2.0 }, { r: 3, x: 3.0 }, { r: 3, x: 4.0 }, { r: 3, x: 5.0 }, { r: 3, x: 6.0 }, { r: 3, x: 7.0 }, { r: 3, x: 8.0 }, { r: 3, x: 9.0 }
+          ]
+        },
+        {
+          name: 'The Diamond',
+          theme: 'alpine',
+          slots: [
+            { r: 0, x: 4.5 },
+            { r: 1, x: 3.0 }, { r: 1, x: 4.0 }, { r: 1, x: 5.0 }, { r: 1, x: 6.0 },
+            { r: 2, x: 1.5 }, { r: 2, x: 2.5 }, { r: 2, x: 3.5 }, { r: 2, x: 4.5 }, { r: 2, x: 5.5 }, { r: 2, x: 6.5 }, { r: 2, x: 7.5 },
+            { r: 3, x: 0.5 }, { r: 3, x: 1.5 }, { r: 3, x: 2.5 }, { r: 3, x: 3.5 }, { r: 3, x: 4.5 }, { r: 3, x: 5.5 }, { r: 3, x: 6.5 }, { r: 3, x: 7.5 }, { r: 3, x: 8.5 }
+          ]
+        },
+        {
+          name: 'Castle Arch',
+          theme: 'autumn',
+          slots: [
+            { r: 0, x: 0.5 }, { r: 0, x: 3.5 }, { r: 0, x: 5.5 }, { r: 0, x: 8.5 },
+            { r: 1, x: 0.0 }, { r: 1, x: 1.0 }, { r: 1, x: 3.0 }, { r: 1, x: 4.0 }, { r: 1, x: 5.0 }, { r: 1, x: 6.0 }, { r: 1, x: 8.0 }, { r: 1, x: 9.0 },
+            { r: 2, x: 0.5 }, { r: 2, x: 1.5 }, { r: 2, x: 2.5 }, { r: 2, x: 6.5 }, { r: 2, x: 7.5 }, { r: 2, x: 8.5 },
+            { r: 3, x: 0.0 }, { r: 3, x: 1.0 }, { r: 3, x: 2.0 }, { r: 3, x: 3.0 }, { r: 3, x: 4.5 }, { r: 3, x: 6.0 }, { r: 3, x: 7.0 }, { r: 3, x: 8.0 }, { r: 3, x: 9.0 }
+          ]
+        },
+        {
+          name: 'Grand Crown',
+          theme: 'aurora',
+          slots: [
+            { r: 0, x: 0.5 }, { r: 0, x: 2.5 }, { r: 0, x: 4.5 }, { r: 0, x: 6.5 }, { r: 0, x: 8.5 },
+            { r: 1, x: 1.0 }, { r: 1, x: 3.0 }, { r: 1, x: 4.5 }, { r: 1, x: 6.0 }, { r: 1, x: 8.0 },
+            { r: 2, x: 0.5 }, { r: 2, x: 1.5 }, { r: 2, x: 2.5 }, { r: 2, x: 3.5 }, { r: 2, x: 4.5 }, { r: 2, x: 5.5 }, { r: 2, x: 6.5 }, { r: 2, x: 7.5 }, { r: 2, x: 8.5 },
+            { r: 3, x: 0.0 }, { r: 3, x: 1.0 }, { r: 3, x: 2.0 }, { r: 3, x: 3.0 }, { r: 3, x: 4.0 }, { r: 3, x: 5.0 }, { r: 3, x: 6.0 }, { r: 3, x: 7.0 }, { r: 3, x: 8.0 }, { r: 3, x: 9.0 }
+          ]
+        }
+      ];
+
+      function initGame() {
+        var statusLed = document.getElementById('status-led');
+        var stageValEl = document.getElementById('stage-val');
+        var scoreEl = document.getElementById('score-val');
+        var streakEl = document.getElementById('streak-val');
+        var bestEl = document.getElementById('best-val');
+        var stageBadgeEl = document.getElementById('stage-badge');
+        var sceneBgEl = document.getElementById('scene-bg');
+        var boardAreaEl = document.getElementById('board-area');
+        var stockBoxEl = document.getElementById('stock-box');
+        var wasteBoxEl = document.getElementById('waste-box');
+        var btnRestart = document.getElementById('btn-restart');
+        var btnUndo = document.getElementById('btn-undo');
+        var btnXmas = document.getElementById('btn-xmas');
+        var btnSound = document.getElementById('btn-sound');
+        var btnTheme = document.getElementById('btn-theme');
+        var btnStage = document.getElementById('btn-stage');
+        var fairyLightsEl = document.getElementById('fairy-lights');
+        var snowLayerEl = document.getElementById('snow-layer');
+        var overlayEl = document.getElementById('overlay');
+        var overlayTitle = document.getElementById('overlay-title');
+        var overlaySub = document.getElementById('overlay-sub');
+        var btnOverlayUndo = document.getElementById('btn-overlay-undo');
+        var btnOverlayPrimary = document.getElementById('btn-overlay-primary');
+
+        // State
+        var stageIndex = 0;
+        var roundsCompleted = 0;
+        var peaks = [];
+        var stock = [];
+        var waste = [];
+        var score = 0;
+        var best = 0;
+        var streak = 0;
+        var undoStack = [];
+        var gameOver = false;
+        var dealAnimPending = false;
+        var soundOn = true;
+        var xmasOn = true;
+        var audioCtx = null;
+        var dragState = null;
+
+        // ==========================================
+        // SAFE SVG HELPERS
+        // ==========================================
+        function svgEl(tag, attrs) {
+          var el = document.createElementNS(SVG_NS, tag);
+          if (attrs) {
+            Object.keys(attrs).forEach(function (k) {
+              el.setAttribute(k, String(attrs[k]));
+            });
+          }
+          return el;
+        }
+
+        function addLinearGrad(defs, id, stops) {
+          var g = svgEl('linearGradient', { id: id, x1: '0%', y1: '0%', x2: '0%', y2: '100%' });
+          stops.forEach(function (s) {
+            g.appendChild(svgEl('stop', { offset: s[0], 'stop-color': s[1] }));
+          });
+          defs.appendChild(g);
+        }
+
+        function renderSceneBackdrop(container, theme) {
+          container.innerHTML = '';
+          var svg = svgEl('svg', { viewBox: '0 0 400 520', preserveAspectRatio: 'xMidYMid slice' });
+          var defs = svgEl('defs');
+          svg.appendChild(defs);
+
+          if (xmasOn) {
+            var xmasIdx = Math.floor(roundsCompleted / 5) % 5;
+
+            if (xmasIdx === 0) {
+              // Scene 0 (Rounds 1–5): Snow-capped pines & cozy glowing log cabin under a full moon
+              addLinearGrad(defs, 'skyX0', [['0%', '#09152b'], ['48%', '#163352'], ['82%', '#24506a'], ['100%', '#153243']]);
+              var moonGlow = svgEl('radialGradient', { id: 'moonX0', cx: '50%', cy: '50%', r: '50%' });
+              moonGlow.appendChild(svgEl('stop', { offset: '0%', 'stop-color': '#fef9c3', 'stop-opacity': '0.95' }));
+              moonGlow.appendChild(svgEl('stop', { offset: '45%', 'stop-color': '#fde68a', 'stop-opacity': '0.32' }));
+              moonGlow.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#7dd3fc', 'stop-opacity': '0' }));
+              defs.appendChild(moonGlow);
+
+              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX0)' }));
+              svg.appendChild(svgEl('circle', { cx: 318, cy: 96, r: 68, fill: 'url(#moonX0)' }));
+              svg.appendChild(svgEl('circle', { cx: 318, cy: 96, r: 22, fill: '#fef9c3', opacity: '0.92' }));
+
+              var wStars0 = [[46, 54, 1.4], [108, 38, 1.2], [174, 68, 1.6], [238, 42, 1.3], [72, 118, 1.1], [202, 112, 1.2], [362, 134, 1.1]];
+              wStars0.forEach(function (st) {
+                svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#f8fafc', opacity: '0.82' }));
+              });
+
+              svg.appendChild(svgEl('path', { d: 'M-10 330 L70 218 L155 312 L238 192 L328 298 L410 226 L410 520 L-10 520 Z', fill: '#1e3a5f', opacity: '0.9' }));
+              svg.appendChild(svgEl('path', { d: 'M70 218 L96 252 L80 245 L70 256 L58 244 L44 252 Z', fill: '#f1f5f9', opacity: '0.88' }));
+              svg.appendChild(svgEl('path', { d: 'M238 192 L268 232 L250 224 L238 236 L224 222 L208 232 Z', fill: '#f1f5f9', opacity: '0.88' }));
+              svg.appendChild(svgEl('path', { d: 'M410 226 L382 254 L394 248 L410 258 Z', fill: '#e2e8f0', opacity: '0.78' }));
+
+              svg.appendChild(svgEl('path', { d: 'M-10 362 Q105 318 220 356 T410 342 L410 520 L-10 520 Z', fill: '#cbd5e1', opacity: '0.32' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 398 Q125 362 260 395 T410 382 L410 520 L-10 520 Z', fill: '#e2e8f0', opacity: '0.24' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 434 Q150 406 290 432 T410 422 L410 520 L-10 520 Z', fill: '#0f293a', opacity: '0.88' }));
+
+              var pines = [
+                { x: 34, y: 360, s: 1.0 },
+                { x: 64, y: 374, s: 0.78 },
+                { x: 334, y: 366, s: 0.85 },
+                { x: 366, y: 356, s: 1.05 }
+              ];
+              pines.forEach(function (t) {
+                var g = svgEl('g', { transform: 'translate(' + t.x + ',' + t.y + ') scale(' + t.s + ')' });
+                g.appendChild(svgEl('polygon', { points: '0,-42 -16,-14 16,-14', fill: '#065f46' }));
+                g.appendChild(svgEl('polygon', { points: '0,-26 -22,6 22,6', fill: '#064e3b' }));
+                g.appendChild(svgEl('polygon', { points: '0,-42 -8,-28 8,-28', fill: '#e2e8f0', opacity: '0.82' }));
+                g.appendChild(svgEl('polygon', { points: '0,-10 -26,24 26,24', fill: '#022c22' }));
+                g.appendChild(svgEl('rect', { x: -4, y: 24, width: 8, height: 10, fill: '#451a03' }));
+                svg.appendChild(g);
+              });
+
+              var cab = svgEl('g', { transform: 'translate(182, 354)' });
+              cab.appendChild(svgEl('rect', { x: 0, y: 8, width: 34, height: 22, fill: '#3b1f0e' }));
+              cab.appendChild(svgEl('polygon', { points: '-5,10 17,-6 39,10', fill: '#f1f5f9' }));
+              cab.appendChild(svgEl('rect', { x: 6, y: 14, width: 9, height: 8, rx: 1, fill: '#fde047', opacity: '0.92' }));
+              cab.appendChild(svgEl('rect', { x: 20, y: 14, width: 8, height: 8, rx: 1, fill: '#fbbf24', opacity: '0.88' }));
+              svg.appendChild(cab);
+            } else if (xmasIdx === 1) {
+              // Scene 1 (Rounds 6–10): Northern lights (Aurora Borealis) over a frozen mountain lake
+              addLinearGrad(defs, 'skyX1', [['0%', '#030712'], ['45%', '#071b2e'], ['80%', '#0f2942'], ['100%', '#082032']]);
+              addLinearGrad(defs, 'aur1', [['0%', '#2dd4bf'], ['50%', '#10b981'], ['100%', '#818cf8']]);
+              addLinearGrad(defs, 'lakeX1', [['0%', '#0ea5e9'], ['45%', '#0f2942'], ['100%', '#081826']]);
+              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX1)' }));
+
+              var wStars1 = [[32, 48, 1.5], [88, 28, 1.2], [146, 62, 1.7], [212, 34, 1.3], [276, 56, 1.5], [340, 32, 1.2], [372, 92, 1.4], [62, 114, 1.2], [186, 108, 1.1]];
+              wStars1.forEach(function (st) {
+                svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#f8fafc', opacity: '0.88' }));
+              });
+
+              svg.appendChild(svgEl('path', { d: 'M-20 190 Q90 95 210 175 T420 120 L420 225 Q290 165 180 235 T-20 215 Z', fill: 'url(#aur1)', opacity: '0.28' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 140 Q120 65 250 138 T420 85 L420 155 Q270 115 140 175 T-20 165 Z', fill: '#34d399', opacity: '0.22' }));
+
+              svg.appendChild(svgEl('path', { d: 'M-10 340 L60 225 L145 318 L220 205 L310 310 L385 215 L410 250 L410 380 L-10 380 Z', fill: '#11223a' }));
+              svg.appendChild(svgEl('path', { d: 'M60 225 L82 256 L66 250 L58 260 L46 248 Z', fill: '#e2e8f0', opacity: '0.78' }));
+              svg.appendChild(svgEl('path', { d: 'M220 205 L248 242 L232 234 L218 245 L202 232 Z', fill: '#e2e8f0', opacity: '0.78' }));
+
+              svg.appendChild(svgEl('rect', { x: 0, y: 368, width: 400, height: 152, fill: 'url(#lakeX1)', opacity: '0.88' }));
+              svg.appendChild(svgEl('ellipse', { cx: 200, cy: 425, rx: 145, ry: 22, fill: '#2dd4bf', opacity: '0.14' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 375 Q95 362 200 376 T410 368 L410 382 L-10 382 Z', fill: '#cbd5e1', opacity: '0.35' }));
+            } else if (xmasIdx === 2) {
+              // Scene 2 (Rounds 11–15): Gingerbread & candy-cane village with glowing warm windows
+              addLinearGrad(defs, 'skyX2', [['0%', '#1f1024'], ['52%', '#4a1d34'], ['100%', '#7c2d12']]);
+              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX2)' }));
+
+              var wStars2 = [[42, 46, 1.4], [116, 78, 1.2], [198, 42, 1.6], [282, 68, 1.3], [352, 48, 1.4]];
+              wStars2.forEach(function (st) {
+                svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#fef3c7', opacity: '0.85' }));
+              });
+
+              svg.appendChild(svgEl('path', { d: 'M-10 355 Q110 305 220 348 T410 330 L410 520 L-10 520 Z', fill: '#f1f5f9', opacity: '0.24' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 398 Q135 362 275 396 T410 382 L410 520 L-10 520 Z', fill: '#e2e8f0', opacity: '0.3' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 436 Q150 412 290 438 T410 424 L410 520 L-10 520 Z', fill: '#3f1d0b', opacity: '0.68' }));
+
+              // Candy Canes
+              var canes = [{ x: 38, y: 392 }, { x: 356, y: 390 }];
+              canes.forEach(function (cn) {
+                svg.appendChild(svgEl('path', { d: 'M' + cn.x + ' ' + cn.y + ' L' + cn.x + ' ' + (cn.y - 44) + ' Q' + cn.x + ' ' + (cn.y - 60) + ' ' + (cn.x + 14) + ' ' + (cn.y - 54), fill: 'none', stroke: '#f8fafc', 'stroke-width': 7, 'stroke-linecap': 'round' }));
+                svg.appendChild(svgEl('path', { d: 'M' + cn.x + ' ' + cn.y + ' L' + cn.x + ' ' + (cn.y - 44) + ' Q' + cn.x + ' ' + (cn.y - 60) + ' ' + (cn.x + 14) + ' ' + (cn.y - 54), fill: 'none', stroke: '#dc2626', 'stroke-width': 7, 'stroke-dasharray': '6 8', 'stroke-linecap': 'round' }));
+              });
+
+              // Gingerbread houses
+              var houses = [{ x: 92, y: 344, w: 56, h: 44 }, { x: 168, y: 330, w: 66, h: 56 }, { x: 256, y: 348, w: 52, h: 40 }];
+              houses.forEach(function (hs) {
+                var hg = svgEl('g', { transform: 'translate(' + hs.x + ',' + hs.y + ')' });
+                hg.appendChild(svgEl('rect', { x: 0, y: 12, width: hs.w, height: hs.h, rx: 3, fill: '#78350f', stroke: '#fef3c7', 'stroke-width': 1.2 }));
+                hg.appendChild(svgEl('polygon', { points: '-6,14 ' + (hs.w * 0.5) + ',-12 ' + (hs.w + 6) + ',14', fill: '#f8fafc' }));
+                hg.appendChild(svgEl('rect', { x: hs.w * 0.2, y: 24, width: 12, height: 12, rx: 2, fill: '#fde047' }));
+                hg.appendChild(svgEl('rect', { x: hs.w * 0.6, y: 24, width: 12, height: 12, rx: 2, fill: '#fbbf24' }));
+                svg.appendChild(hg);
+              });
+            } else if (xmasIdx === 3) {
+              // Scene 3 (Rounds 16–20): Santa's sleigh silhouette flying across a starry indigo sky over snowy rooftops
+              addLinearGrad(defs, 'skyX3', [['0%', '#06091e'], ['55%', '#1e1b4b'], ['100%', '#312e81']]);
+              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX3)' }));
+              svg.appendChild(svgEl('circle', { cx: 205, cy: 142, r: 58, fill: '#fef9c3', opacity: '0.18' }));
+              svg.appendChild(svgEl('circle', { cx: 205, cy: 142, r: 34, fill: '#fef9c3', opacity: '0.92' }));
+
+              var wStars3 = [[36, 48, 1.5], [96, 82, 1.3], [148, 36, 1.6], [268, 52, 1.4], [332, 34, 1.7], [364, 108, 1.3], [58, 162, 1.2], [310, 152, 1.1]];
+              wStars3.forEach(function (st) {
+                svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#f8fafc', opacity: '0.88' }));
+              });
+
+              // Santa's sleigh + reindeer silhouette
+              var sl = svgEl('g', { transform: 'translate(132, 128) scale(0.95)' });
+              sl.appendChild(svgEl('path', { d: 'M12 22 L42 22 Q48 22 48 16 L44 10 L32 10 L30 16 L18 16 Z', fill: '#020617' }));
+              sl.appendChild(svgEl('path', { d: 'M8 26 L50 26', stroke: '#020617', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+              sl.appendChild(svgEl('line', { x1: 48, y1: 14, x2: 122, y2: 14, stroke: '#020617', 'stroke-width': 1.2 }));
+              [70, 96, 122].forEach(function (rx) {
+                sl.appendChild(svgEl('ellipse', { cx: rx, cy: 14, rx: 7, ry: 4, fill: '#020617' }));
+                sl.appendChild(svgEl('circle', { cx: rx + 6, cy: 9, r: 2.5, fill: '#020617' }));
+              });
+              sl.appendChild(svgEl('circle', { cx: 130, cy: 9, r: 2.2, fill: '#ef4444' }));
+              svg.appendChild(sl);
+
+              // Snowy rooftops
+              svg.appendChild(svgEl('path', { d: 'M-10 420 L48 378 L108 420 L108 520 L-10 520 Z', fill: '#0f172a' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 420 L48 378 L108 420', fill: 'none', stroke: '#f8fafc', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+              svg.appendChild(svgEl('path', { d: 'M120 410 L195 362 L272 410 L272 520 L120 520 Z', fill: '#1e293b' }));
+              svg.appendChild(svgEl('path', { d: 'M120 410 L195 362 L272 410', fill: 'none', stroke: '#f8fafc', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+              svg.appendChild(svgEl('path', { d: 'M280 422 L345 382 L410 422 L410 520 L280 520 Z', fill: '#0f172a' }));
+              svg.appendChild(svgEl('path', { d: 'M280 422 L345 382 L410 422', fill: 'none', stroke: '#f8fafc', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
+              [[34, 434], [62, 434], [176, 424], [206, 424], [326, 438], [354, 438]].forEach(function (w) {
+                svg.appendChild(svgEl('rect', { x: w[0], y: w[1], width: 12, height: 14, rx: 1, fill: '#fde047', opacity: '0.88' }));
+              });
+            } else {
+              // Scene 4 (Rounds 21–25): Giant decorated Christmas tree glowing in a snowy town square
+              addLinearGrad(defs, 'skyX4', [['0%', '#050b18'], ['58%', '#0e223d'], ['100%', '#173854']]);
+              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX4)' }));
+              svg.appendChild(svgEl('path', { d: 'M-10 410 Q120 390 250 406 T410 398 L410 520 L-10 520 Z', fill: '#e2e8f0', opacity: '0.26' }));
+              svg.appendChild(svgEl('ellipse', { cx: 200, cy: 432, rx: 130, ry: 22, fill: '#fde047', opacity: '0.16' }));
+
+              var tree = svgEl('g', { transform: 'translate(200, 396)' });
+              tree.appendChild(svgEl('rect', { x: -12, y: 12, width: 24, height: 26, fill: '#451a03' }));
+              tree.appendChild(svgEl('polygon', { points: '0,-168 -42,-98 42,-98', fill: '#047857' }));
+              tree.appendChild(svgEl('polygon', { points: '0,-122 -64,-38 64,-38', fill: '#065f46' }));
+              tree.appendChild(svgEl('polygon', { points: '0,-70 -86,20 86,20', fill: '#064e3b' }));
+              // Glowing topper star
+              tree.appendChild(svgEl('circle', { cx: 0, cy: -174, r: 16, fill: '#fde047', opacity: '0.35' }));
+              tree.appendChild(svgEl('circle', { cx: 0, cy: -174, r: 7, fill: '#fef08a' }));
+              // Ornaments
+              var orns = [
+                [-14, -120, '#ef4444'], [18, -110, '#fde047'], [-30, -68, '#38bdf8'],
+                [6, -78, '#fb7185'], [34, -56, '#fde047'], [-46, -12, '#fde047'],
+                [-14, -22, '#ef4444'], [20, -14, '#38bdf8'], [48, -4, '#fb7185']
+              ];
+              orns.forEach(function (o) {
+                tree.appendChild(svgEl('circle', { cx: o[0], cy: o[1], r: 4.5, fill: o[2] }));
+              });
+              svg.appendChild(tree);
+            }
+
+            container.appendChild(svg);
+            return;
+          }
+
+          if (theme === 'sunset') {
+            addLinearGrad(defs, 'skyS', [['0%', '#3b1f47'], ['50%', '#9d3c5f'], ['100%', '#f59e0b']]);
+            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyS)' }));
+            svg.appendChild(svgEl('circle', { cx: 200, cy: 265, r: 54, fill: '#fde68a', opacity: '0.85' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 340 Q100 280 210 330 T410 315 L410 520 L-10 520 Z', fill: '#4c1d45', opacity: '0.78' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 390 Q130 345 270 385 T410 370 L410 520 L-10 520 Z', fill: '#1e1b2e', opacity: '0.88' }));
+          } else if (theme === 'alpine') {
+            addLinearGrad(defs, 'skyA', [['0%', '#0f2027'], ['55%', '#203a43'], ['100%', '#2c5364']]);
+            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyA)' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 335 L85 215 L170 320 L255 188 L355 315 L410 250 L410 520 L-10 520 Z', fill: '#1c3342', opacity: '0.92' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 400 Q140 360 280 398 T410 380 L410 520 L-10 520 Z', fill: '#0b222a', opacity: '0.9' }));
+          } else if (theme === 'autumn') {
+            addLinearGrad(defs, 'skyAu', [['0%', '#2c1810'], ['55%', '#7c2d12'], ['100%', '#d97706']]);
+            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyAu)' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 345 Q95 290 215 335 T410 315 L410 520 L-10 520 Z', fill: '#431407', opacity: '0.82' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 405 Q140 365 290 402 T410 388 L410 520 L-10 520 Z', fill: '#1f100a', opacity: '0.9' }));
+          } else if (theme === 'aurora') {
+            addLinearGrad(defs, 'skyAr', [['0%', '#050816'], ['60%', '#0b1e2d'], ['100%', '#092f29']]);
+            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyAr)' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 170 Q120 90 230 160 T410 110 L410 215 Q260 155 150 225 T-10 205 Z', fill: '#10b981', opacity: '0.2' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 380 Q130 330 270 375 T410 355 L410 520 L-10 520 Z', fill: '#071422', opacity: '0.92' }));
+          } else {
+            addLinearGrad(defs, 'skyM', [['0%', '#0b3a2e'], ['55%', '#0f513d'], ['100%', '#062c22']]);
+            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyM)' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 350 Q110 295 230 340 T410 322 L410 520 L-10 520 Z', fill: '#064e3b', opacity: '0.72' }));
+            svg.appendChild(svgEl('path', { d: 'M-10 405 Q140 365 290 402 T410 385 L410 520 L-10 520 Z', fill: '#022c22', opacity: '0.88' }));
+          }
+
+          container.appendChild(svg);
+        }
+
+        // ==========================================
+        // WEB AUDIO API SYNTH SFX + SLEIGH BELLS
+        // ==========================================
+        function playSfx(kind, streakStep) {
+          if (!soundOn) return;
+          try {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            if (!audioCtx) audioCtx = new AC();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            var now = audioCtx.currentTime;
+
+            var tone = function (type, f1, f2, dur, vol, delay) {
+              var o = audioCtx.createOscillator();
+              var g = audioCtx.createGain();
+              o.type = type;
+              o.frequency.setValueAtTime(f1, now + delay);
+              if (f2 !== f1) {
+                o.frequency.exponentialRampToValueAtTime(Math.max(40, f2), now + delay + dur);
+              }
+              g.gain.setValueAtTime(vol, now + delay);
+              g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur + 0.02);
+              o.connect(g);
+              g.connect(audioCtx.destination);
+              o.start(now + delay);
+              o.stop(now + delay + dur + 0.03);
+            };
+
+            if (kind === 'flip') {
+              tone('triangle', 320, 520, 0.05, 0.06, 0);
+            } else if (kind === 'clear') {
+              var step = streakStep || 0;
+              var pitch = 392 * Math.pow(1.075, Math.min(10, step));
+              tone('triangle', pitch, pitch * 1.25, 0.13, 0.09, 0);
+              tone('sine', pitch * 1.5, pitch * 1.5, 0.14, 0.05, 0.03);
+              if (xmasOn) {
+                tone('sine', pitch * 2.5, pitch * 2.5, 0.18, 0.035, 0.02);
+              }
+            } else if (kind === 'invalid') {
+              tone('sawtooth', 150, 95, 0.09, 0.06, 0);
+            } else if (kind === 'win') {
+              var notes = xmasOn
+                ? [659.25, 659.25, 659.25, 659.25, 783.99, 523.25, 587.33, 659.25]
+                : [523.25, 659.25, 783.99, 1046.5, 1318.5];
+              notes.forEach(function (f, i) {
+                tone('triangle', f, f, 0.2, 0.085, i * (xmasOn ? 0.1 : 0.075));
+              });
+            } else if (kind === 'lose') {
+              [280, 220, 175].forEach(function (f, i) {
+                tone('sawtooth', f, f, 0.18, 0.055, i * 0.09);
+              });
+            } else if (kind === 'click') {
+              tone('sine', 520, 440, 0.035, 0.04, 0);
+            }
+          } catch (_) {}
+        }
+
+        // ==========================================
+        // THEME, XMAS & BEST SCORE PERSISTENCE
+        // ==========================================
+        function applyTheme(mode) {
+          var next = mode === 'light' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          btnTheme.textContent = next === 'light' ? '🌙' : '☀️';
+          try { localStorage.setItem(THEME_KEY, next); } catch (_) {}
+        }
+
+        function initTheme() {
+          var saved = 'dark';
+          try {
+            var s = localStorage.getItem(THEME_KEY);
+            if (s === 'light' || s === 'dark') saved = s;
+          } catch (_) {}
+          applyTheme(saved);
+        }
+
+        function loadBest() {
+          try {
+            var v = parseInt(localStorage.getItem(BEST_KEY), 10);
+            if (Number.isFinite(v) && v >= 0) best = v;
+          } catch (_) {}
+          bestEl.textContent = best.toLocaleString();
+        }
+
+        function loadRounds() {
+          try {
+            var r = parseInt(localStorage.getItem(ROUNDS_KEY), 10);
+            if (Number.isFinite(r) && r >= 0) roundsCompleted = r;
+          } catch (_) {}
+        }
+
+        function saveRounds() {
+          try { localStorage.setItem(ROUNDS_KEY, String(roundsCompleted)); } catch (_) {}
+        }
+
+        function saveBest() {
+          if (score > best) {
+            best = score;
+            bestEl.textContent = best.toLocaleString();
+            try { localStorage.setItem(BEST_KEY, String(best)); } catch (_) {}
+          }
+        }
+
+        function buildHolidayDecor() {
+          if (fairyLightsEl) {
+            fairyLightsEl.innerHTML = '';
+            var colors = ['b-red', 'b-grn', 'b-gold', 'b-ice'];
+            for (var i = 0; i < 16; i++) {
+              var b = document.createElement('span');
+              b.className = 'bulb ' + colors[i % colors.length];
+              fairyLightsEl.appendChild(b);
+            }
+          }
+          if (snowLayerEl) {
+            snowLayerEl.innerHTML = '';
+            for (var j = 0; j < 22; j++) {
+              var f = document.createElement('span');
+              f.className = 'snowflake';
+              var size = 2.5 + Math.random() * 4;
+              f.style.width = size.toFixed(1) + 'px';
+              f.style.height = size.toFixed(1) + 'px';
+              f.style.left = (Math.random() * 100).toFixed(1) + '%';
+              f.style.animationDuration = (7 + Math.random() * 8).toFixed(2) + 's';
+              f.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
+              f.style.setProperty('--sway', (10 + Math.random() * 20).toFixed(1) + 'px');
+              snowLayerEl.appendChild(f);
+            }
+          }
+        }
+
+        function applyStageVisuals() {
+          var st = STAGES[stageIndex];
+          if (xmasOn) {
+            var xmasIdx = Math.floor(roundsCompleted / 5) % 5;
+            var roundInScene = (roundsCompleted % 5) + 1;
+            stageBadgeEl.textContent = XMAS_SCENES[xmasIdx] + ' · Round ' + roundInScene + '/5';
+          } else {
+            stageBadgeEl.textContent = st.name;
+          }
+          renderSceneBackdrop(sceneBgEl, st.theme);
+        }
+
+        function applyXmas(enabled) {
+          xmasOn = !!enabled;
+          if (xmasOn) {
+            document.documentElement.setAttribute('data-holiday', 'xmas');
+          } else {
+            document.documentElement.removeAttribute('data-holiday');
+          }
+          try { localStorage.setItem(XMAS_KEY, xmasOn ? 'xmas' : 'off'); } catch (_) {}
+          applyStageVisuals();
+        }
+
+        function initXmas() {
+          var enabled = true;
+          try {
+            var s = localStorage.getItem(XMAS_KEY);
+            if (s === 'off') enabled = false;
+          } catch (_) {}
+          buildHolidayDecor();
+          xmasOn = enabled;
+          if (xmasOn) {
+            document.documentElement.setAttribute('data-holiday', 'xmas');
+          } else {
+            document.documentElement.removeAttribute('data-holiday');
+          }
+        }
+
+        // ==========================================
+        // DECK, OVERLAP & RULES
+        // ==========================================
+        function createDeck() {
+          var deck = [];
+          for (var s = 0; s < 4; s++) {
+            for (var r = 1; r <= 13; r++) {
+              deck.push({ id: s + '-' + r, suit: s, rank: r });
+            }
+          }
+          for (var i = deck.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = deck[i];
+            deck[i] = deck[j];
+            deck[j] = tmp;
+          }
+          return deck;
+        }
+
+        function isMatch(rankA, rankB) {
+          var diff = Math.abs(rankA - rankB);
+          return diff === 1 || diff === 12;
+        }
+
+        function isBlocked(idx) {
+          var c = peaks[idx];
+          if (!c || c.removed) return true;
+          for (var i = 0; i < peaks.length; i++) {
+            var other = peaks[i];
+            if (other.removed) continue;
+            if (other.r === c.r + 1 && Math.abs(other.x - c.x) < 0.95) {
+              return true;
+            }
+          }
+          return false;
+        }
+
+        function updateFaceStates() {
+          for (var i = 0; i < peaks.length; i++) {
+            if (!peaks[i].removed) {
+              peaks[i].faceUp = !isBlocked(i);
+            }
+          }
+        }
+
+        function pushUndo() {
+          var snap = {
+            peaks: peaks.map(function (c) {
+              return { id: c.id, suit: c.suit, rank: c.rank, r: c.r, x: c.x, faceUp: c.faceUp, removed: c.removed };
+            }),
+            stock: stock.map(function (c) { return { id: c.id, suit: c.suit, rank: c.rank }; }),
+            waste: waste.map(function (c) { return { id: c.id, suit: c.suit, rank: c.rank }; }),
+            score: score,
+            streak: streak
+          };
+          undoStack.push(snap);
+          if (undoStack.length > 60) undoStack.shift();
+        }
+
+        function undoMove() {
+          if (undoStack.length === 0) return;
+          var prev = undoStack.pop();
+          peaks = prev.peaks;
+          stock = prev.stock;
+          waste = prev.waste;
+          score = prev.score;
+          streak = prev.streak;
+          gameOver = false;
+          overlayEl.classList.add('hidden');
+          statusLed.classList.remove('is-over');
+          playSfx('flip');
+          renderAll();
+        }
+
+        function newDeal(advanceStage) {
+          if (advanceStage) {
+            stageIndex = (stageIndex + 1) % STAGES.length;
+          }
+          var layout = STAGES[stageIndex];
+          var deck = createDeck();
+          peaks = [];
+          for (var i = 0; i < layout.slots.length; i++) {
+            var sl = layout.slots[i];
+            var card = deck.pop();
+            peaks.push({
+              id: card.id,
+              suit: card.suit,
+              rank: card.rank,
+              r: sl.r,
+              x: sl.x,
+              faceUp: false,
+              removed: false
+            });
+          }
+          waste = [deck.pop()];
+          stock = deck;
+          score = advanceStage ? score : 0;
+          streak = 0;
+          undoStack = [];
+          gameOver = false;
+          dealAnimPending = true;
+          overlayEl.classList.add('hidden');
+          statusLed.classList.remove('is-over', 'is-streak');
+          updateFaceStates();
+          applyStageVisuals();
+          renderAll();
+          dealAnimPending = false;
+        }
+
+        // ==========================================
+        // CARD DOM & LAYOUT
+        // ==========================================
+        function makeCardEl(card, faceUp) {
+          var el = document.createElement('div');
+          var suit = SUITS[card.suit];
+          el.className = 'card ' + (faceUp ? suit.color : 'face-down');
+          if (faceUp) {
+            var corner = document.createElement('div');
+            corner.className = 'card-corner';
+            var rk = document.createElement('span');
+            rk.className = 'card-rank';
+            rk.textContent = RANKS[card.rank];
+            var sm = document.createElement('span');
+            sm.className = 'card-suit-sm';
+            sm.textContent = suit.sym;
+            corner.appendChild(rk);
+            corner.appendChild(sm);
+
+            var center = document.createElement('div');
+            center.className = 'card-center';
+            center.textContent = suit.sym;
+            el.appendChild(corner);
+            el.appendChild(center);
+          }
+          return el;
+        }
+
+        function computeMetrics() {
+          var rect = boardAreaEl.getBoundingClientRect();
+          var w = Math.max(260, rect.width);
+          var h = Math.max(220, rect.height);
+          var cardW = Math.floor(Math.min((w - 16) / 7.2, (h - 34) / 3.4, 62));
+          var cardH = Math.round(cardW * 1.38);
+          var stepX = (w - cardW - 12) / 9;
+          var stepY = Math.min(cardH * 0.56, (h - cardH - 30) / 3);
+          var startY = Math.max(26, (h - (stepY * 3 + cardH)) * 0.5 + 8);
+          document.documentElement.style.setProperty('--card-w', cardW + 'px');
+          document.documentElement.style.setProperty('--card-h', cardH + 'px');
+          return { cardW: cardW, cardH: cardH, stepX: stepX, stepY: stepY, startX: 6, startY: startY };
+        }
+
+        function updateHud() {
+          var roundInScene = (roundsCompleted % 5) + 1;
+          stageValEl.textContent = (stageIndex + 1) + '/' + STAGES.length + (xmasOn ? ' · R' + roundInScene + '/5' : '');
+          scoreEl.textContent = score.toLocaleString();
+          streakEl.textContent = Math.min(5, Math.max(0, streak)) + 'x';
+          bestEl.textContent = best.toLocaleString();
+          btnUndo.disabled = undoStack.length === 0;
+          statusLed.classList.toggle('is-streak', streak >= 2 && !gameOver);
+        }
+
+        function renderAll() {
+          var m = computeMetrics();
+          var activeRank = waste.length > 0 ? waste[waste.length - 1].rank : -1;
+
+          // Clear old cards (keep badge)
+          var oldCards = boardAreaEl.querySelectorAll('.card');
+          oldCards.forEach(function (n) { n.remove(); });
+
+          peaks.forEach(function (card, idx) {
+            if (card.removed) return;
+            var el = makeCardEl(card, card.faceUp);
+            el.style.left = (m.startX + card.x * m.stepX).toFixed(1) + 'px';
+            el.style.top = (m.startY + card.r * m.stepY).toFixed(1) + 'px';
+            el.style.zIndex = String(card.r * 10 + 1);
+            el.dataset.idx = String(idx);
+
+            if (dealAnimPending) {
+              el.classList.add('deal-in');
+              el.style.animationDelay = (idx * 18) + 'ms';
+            }
+
+            if (card.faceUp) {
+              el.classList.add('playable');
+              if (activeRank !== -1 && isMatch(card.rank, activeRank)) {
+                el.classList.add('is-match-hint');
+              }
+              el.addEventListener('pointerdown', function (e) { onCardPointerDown(e, idx, el); });
+            }
+            boardAreaEl.appendChild(el);
+          });
+
+          // Stock
+          stockBoxEl.innerHTML = '';
+          if (stock.length > 0) {
+            var back = makeCardEl({ suit: 0, rank: 1 }, false);
+            back.style.position = 'relative';
+            back.style.cursor = 'pointer';
+            stockBoxEl.appendChild(back);
+            var cnt = document.createElement('span');
+            cnt.className = 'pile-count mono';
+            cnt.textContent = String(stock.length);
+            stockBoxEl.appendChild(cnt);
+          }
+
+          // Waste / Active
+          wasteBoxEl.innerHTML = '';
+          if (waste.length > 0) {
+            var top = waste[waste.length - 1];
+            var wCard = makeCardEl(top, true);
+            wCard.style.position = 'relative';
+            wasteBoxEl.appendChild(wCard);
+          }
+
+          updateHud();
+        }
+
+        // ==========================================
+        // GRAND HARVEST 3D MID-AIR FLIP FLIGHT
+        // ==========================================
+        function spawnSparkle(x, y, idx) {
+          var size = 6 + Math.round(Math.random() * 6);
+          var dot = document.createElement('div');
+          var festiveCls = xmasOn ? (idx % 3 === 0 ? ' sp-red' : idx % 3 === 1 ? ' sp-ice' : '') : '';
+          dot.className = 'flight-sparkle' + festiveCls;
+          dot.style.left = (x - size * 0.5).toFixed(1) + 'px';
+          dot.style.top = (y - size * 0.5).toFixed(1) + 'px';
+          dot.style.width = size + 'px';
+          dot.style.height = size + 'px';
+          dot.style.setProperty('--dx', ((Math.random() - 0.5) * 26).toFixed(1) + 'px');
+          dot.style.setProperty('--dy', (8 + Math.random() * 18).toFixed(1) + 'px');
+          document.body.appendChild(dot);
+          setTimeout(function () { dot.remove(); }, 440);
+        }
+
+        function spawnShockwave(cx, cy, size) {
+          var ring = document.createElement('div');
+          ring.className = 'waste-shockwave';
+          ring.style.left = cx + 'px';
+          ring.style.top = cy + 'px';
+          ring.style.width = size + 'px';
+          ring.style.height = size + 'px';
+          document.body.appendChild(ring);
+          setTimeout(function () { ring.remove(); }, 450);
+        }
+
+        function spawnPopup(text, x, y) {
+          var p = document.createElement('div');
+          p.className = 'float-popup mono';
+          p.textContent = text;
+          p.style.left = x + 'px';
+          p.style.top = y + 'px';
+          document.body.appendChild(p);
+          setTimeout(function () { p.remove(); }, 800);
+        }
+
+        function launchCardFlipFlight(card, fromRect, toRect, popupText) {
+          var stage = document.createElement('div');
+          stage.className = 'flight-stage';
+          stage.style.left = fromRect.left + 'px';
+          stage.style.top = fromRect.top + 'px';
+          stage.style.width = fromRect.width + 'px';
+          stage.style.height = fromRect.height + 'px';
+
+          var inner = document.createElement('div');
+          inner.className = 'flight-card-3d';
+
+          var front = makeCardEl(card, true);
+          front.className += ' flight-face front';
+          front.style.position = 'absolute';
+          front.style.width = '100%';
+          front.style.height = '100%';
+
+          var back = makeCardEl(card, false);
+          back.className += ' flight-face back';
+          back.style.position = 'absolute';
+          back.style.width = '100%';
+          back.style.height = '100%';
+
+          inner.appendChild(front);
+          inner.appendChild(back);
+          stage.appendChild(inner);
+          document.body.appendChild(stage);
+
+          var dx = toRect.left - fromRect.left;
+          var dy = toRect.top - fromRect.top;
+          var tilt = Math.max(-18, Math.min(18, dx * 0.06));
+          var duration = 400;
+          var startTime = performance.now();
+          var sparkCount = 0;
+
+          function step(now) {
+            var t = Math.min(1, (now - startTime) / duration);
+            var ease = 1 - Math.pow(1 - t, 3);
+            var x = dx * ease;
+            var arc = -Math.sin(t * Math.PI) * 72;
+            var y = dy * ease + arc;
+            var scale = 1 + Math.sin(t * Math.PI) * 0.18;
+            var rotY = Math.sin(t * Math.PI) * 180;
+            var rotZ = tilt * (1 - t);
+
+            stage.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+            inner.style.transform = 'scale(' + scale.toFixed(3) + ') rotateY(' + rotY.toFixed(1) + 'deg) rotateZ(' + rotZ.toFixed(1) + 'deg)';
+
+            if (sparkCount < 9 && t > sparkCount * 0.095) {
+              spawnSparkle(
+                fromRect.left + x + fromRect.width * 0.5,
+                fromRect.top + y + fromRect.height * 0.5,
+                sparkCount
+              );
+              sparkCount += 1;
+            }
+
+            if (t < 1) {
+              requestAnimationFrame(step);
+            } else {
+              stage.remove();
+              wasteBoxEl.classList.remove('waste-land-bounce');
+              void wasteBoxEl.offsetWidth;
+              wasteBoxEl.classList.add('waste-land-bounce');
+              spawnShockwave(
+                toRect.left + toRect.width * 0.5,
+                toRect.top + toRect.height * 0.5,
+                toRect.width * 0.9
+              );
+              if (popupText) {
+                spawnPopup(popupText, toRect.left + toRect.width * 0.5, toRect.top - 8);
+              }
+            }
+          }
+          requestAnimationFrame(step);
+        }
+
+        // ==========================================
+        // GAMEPLAY: PLAY, STOCK, END CHECK
+        // ==========================================
+        function playCard(idx, fromRect) {
+          var card = peaks[idx];
+          if (!card || card.removed || !card.faceUp) return false;
+          var topWaste = waste[waste.length - 1];
+          if (!topWaste || !isMatch(card.rank, topWaste.rank)) return false;
+
+          pushUndo();
+          card.removed = true;
+          waste.push({ id: card.id, suit: card.suit, rank: card.rank });
+          streak += 1;
+          var mult = Math.min(5, streak);
+          var pts = 100 * mult;
+          score += pts;
+          saveBest();
+          updateFaceStates();
+
+          var toRect = wasteBoxEl.getBoundingClientRect();
+          playSfx('clear', streak - 1);
+          launchCardFlipFlight(card, fromRect, toRect, '+' + pts + (mult > 1 ? ' (' + mult + 'x)' : ''));
+          renderAll();
+          checkEndState();
+          return true;
+        }
+
+        function drawStock() {
+          if (gameOver || stock.length === 0) return;
+          pushUndo();
+          var card = stock.pop();
+          waste.push(card);
+          streak = 0;
+          playSfx('flip');
+          renderAll();
+          checkEndState();
+        }
+
+        function checkEndState() {
+          var remaining = peaks.filter(function (c) { return !c.removed; });
+          if (remaining.length === 0) {
+            gameOver = true;
+            var stockBonus = stock.length * 150;
+            score += stockBonus;
+            roundsCompleted += 1;
+            saveRounds();
+            saveBest();
+            updateHud();
+            playSfx('win');
+            statusLed.classList.remove('is-streak', 'is-over');
+            var xmasIdxWin = Math.floor(roundsCompleted / 5) % 5;
+            var nextRoundInScene = (roundsCompleted % 5) + 1;
+            var sceneUnlocked = xmasOn && (roundsCompleted % 5 === 0);
+            overlayTitle.textContent = xmasOn
+              ? 'MERRY CLEAR! 🎄'
+              : 'STAGE ' + (stageIndex + 1) + ' CLEAR! 🎉';
+            overlaySub.textContent =
+              'Stock Bonus: +' + stockBonus.toLocaleString() + ' (' + stock.length + ' left)\n' +
+              'Score: ' + score.toLocaleString() + ' · Best: ' + best.toLocaleString() +
+              (xmasOn
+                ? '\n' + (sceneUnlocked
+                    ? 'New Backdrop Unlocked: ' + XMAS_SCENES[xmasIdxWin] + '!'
+                    : XMAS_SCENES[xmasIdxWin] + ' · Next: Round ' + nextRoundInScene + '/5')
+                : '');
+            btnOverlayPrimary.textContent = 'Next Stage';
+            btnOverlayPrimary.onclick = function () { playSfx('click'); newDeal(true); };
+            overlayEl.classList.remove('hidden');
+            return;
+          }
+
+          if (stock.length === 0) {
+            var activeRank = waste[waste.length - 1].rank;
+            var hasMove = remaining.some(function (c) { return c.faceUp && isMatch(c.rank, activeRank); });
+            if (!hasMove) {
+              gameOver = true;
+              statusLed.classList.add('is-over');
+              playSfx('lose');
+              overlayTitle.textContent = 'NO MORE MOVES';
+              overlaySub.textContent = 'Score: ' + score.toLocaleString() + ' · Best: ' + best.toLocaleString();
+              btnOverlayPrimary.textContent = 'Try Again';
+              btnOverlayPrimary.onclick = function () { playSfx('click'); newDeal(false); };
+              overlayEl.classList.remove('hidden');
+            }
+          }
+        }
+
+        // ==========================================
+        // 1-TOUCH TAP + DRAG-AND-DROP
+        // ==========================================
+        function onCardPointerDown(e, idx, el) {
+          if (gameOver || e.button > 0) return;
+          e.preventDefault();
+          var rect = el.getBoundingClientRect();
+          dragState = {
+            idx: idx,
+            el: el,
+            origRect: rect,
+            startX: e.clientX,
+            startY: e.clientY,
+            offsetX: e.clientX - rect.left,
+            offsetY: e.clientY - rect.top,
+            dragging: false,
+            proxy: null
+          };
+        }
+
+        function onPointerMove(e) {
+          if (!dragState) return;
+          var dx = e.clientX - dragState.startX;
+          var dy = e.clientY - dragState.startY;
+          if (!dragState.dragging && Math.hypot(dx, dy) > 6) {
+            dragState.dragging = true;
+            var card = peaks[dragState.idx];
+            var proxy = makeCardEl(card, true);
+            proxy.className += ' drag-proxy';
+            proxy.style.width = dragState.origRect.width + 'px';
+            proxy.style.height = dragState.origRect.height + 'px';
+            document.body.appendChild(proxy);
+            dragState.proxy = proxy;
+            dragState.el.style.opacity = '0.28';
+          }
+
+          if (dragState.dragging && dragState.proxy) {
+            var tilt = Math.max(-12, Math.min(12, dx * 0.08));
+            dragState.proxy.style.left = (e.clientX - dragState.offsetX) + 'px';
+            dragState.proxy.style.top = (e.clientY - dragState.offsetY) + 'px';
+            dragState.proxy.style.transform = 'scale(1.08) rotate(' + tilt.toFixed(1) + 'deg)';
+
+            var wRect = wasteBoxEl.getBoundingClientRect();
+            var overWaste = e.clientX >= wRect.left - 24 && e.clientX <= wRect.right + 24 &&
+                            e.clientY >= wRect.top - 24 && e.clientY <= wRect.bottom + 24;
+            wasteBoxEl.classList.remove('drop-ok', 'drop-bad');
+            if (overWaste) {
+              var ok = waste.length > 0 && isMatch(peaks[dragState.idx].rank, waste[waste.length - 1].rank);
+              wasteBoxEl.classList.add(ok ? 'drop-ok' : 'drop-bad');
+            }
+          }
+        }
+
+        function onPointerUp(e) {
+          if (!dragState) return;
+          var st = dragState;
+          dragState = null;
+          wasteBoxEl.classList.remove('drop-ok', 'drop-bad');
+
+          if (st.dragging) {
+            var fromRect = st.proxy ? st.proxy.getBoundingClientRect() : st.origRect;
+            if (st.proxy) st.proxy.remove();
+            st.el.style.opacity = '1';
+
+            var wRect = wasteBoxEl.getBoundingClientRect();
+            var overWaste = e.clientX >= wRect.left - 24 && e.clientX <= wRect.right + 24 &&
+                            e.clientY >= wRect.top - 24 && e.clientY <= wRect.bottom + 24;
+            if (overWaste && playCard(st.idx, fromRect)) {
+              return;
+            }
+            if (overWaste) {
+              playSfx('invalid');
+              st.el.classList.remove('shake');
+              void st.el.offsetWidth;
+              st.el.classList.add('shake');
+            }
+          } else {
+            // 1-Touch Tap play with 3D Grand Harvest flip
+            var played = playCard(st.idx, st.origRect);
+            if (!played) {
+              playSfx('invalid');
+              st.el.classList.remove('shake');
+              void st.el.offsetWidth;
+              st.el.classList.add('shake');
+            }
+          }
+        }
+
+        // ==========================================
+        // EVENT BINDINGS & STARTUP
+        // ==========================================
+        window.addEventListener('pointermove', onPointerMove);
+        window.addEventListener('pointerup', onPointerUp);
+        window.addEventListener('pointercancel', onPointerUp);
+        window.addEventListener('resize', renderAll);
+
+        stockBoxEl.addEventListener('click', drawStock);
+        btnRestart.addEventListener('click', function () { playSfx('click'); newDeal(false); });
+        btnUndo.addEventListener('click', undoMove);
+        btnStage.addEventListener('click', function () { playSfx('click'); newDeal(true); });
+        btnXmas.addEventListener('click', function () { playSfx('click'); applyXmas(!xmasOn); });
+        btnSound.addEventListener('click', function () {
+          soundOn = !soundOn;
+          btnSound.textContent = soundOn ? '🔊' : '🔇';
+          if (soundOn) playSfx('click');
+        });
+        btnTheme.addEventListener('click', function () {
+          playSfx('click');
+          applyTheme(document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+        });
+        btnOverlayUndo.addEventListener('click', undoMove);
+
+        initTheme();
+        initXmas();
+        loadBest();
+        loadRounds();
+        newDeal(false);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initGame);
+      } else {
+        initGame();
+      }
+    })();
+  </script>
+</body>
+</html>
