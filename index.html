@@ -6,7 +6,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>Atomic 2 Games: Studio Edition</title>
+  <title>ATOMIC 2 GAMES: Studio Edition</title>
   <style>
     /* ==========================================
        1. SHARED THEME TOKENS (studio-tuner-theme)
@@ -15,42 +15,40 @@
     html[data-theme="dark"] {
       color-scheme: dark;
       --bg-base: #07080c;
-      --bg-grad: radial-gradient(circle at 50% 0%, #192238 0%, #07080c 72%);
-      --surface-bg: rgba(15, 21, 34, 0.78);
-      --surface-border: rgba(148, 163, 184, 0.18);
-      --table-border: rgba(148, 163, 184, 0.22);
-      --text-main: #f4f6fb;
-      --text-muted: #94a3b8;
+      --pill-bg: rgba(15, 21, 34, 0.72);
+      --pill-border: rgba(255, 255, 255, 0.16);
+      --pill-shadow: 0 6px 18px rgba(2, 6, 23, 0.35);
+      --text-main: #f8fafc;
+      --text-muted: #cbd5e1;
       --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.45);
+      --accent-glow: rgba(16, 185, 129, 0.5);
       --warn: #f59e0b;
       --danger: #ef4444;
-      --overlay-bg: rgba(7, 8, 12, 0.88);
+      --overlay-bg: rgba(7, 8, 12, 0.86);
       --card-bg: #f8fafc;
-      --card-border: rgba(15, 23, 42, 0.22);
-      --card-shadow: 0 4px 10px rgba(0, 0, 0, 0.42);
+      --card-border: rgba(15, 23, 42, 0.24);
+      --card-shadow: 0 6px 14px rgba(0, 0, 0, 0.44);
       --card-red: #dc2626;
       --card-black: #0f172a;
-      --back-border: rgba(148, 163, 184, 0.48);
+      --back-border: rgba(148, 163, 184, 0.52);
     }
 
     html[data-theme="light"] {
       color-scheme: light;
-      --bg-base: #b8c5d6;
-      --bg-grad: radial-gradient(circle at 50% 0%, #dce4ef 0%, #9fb0c6 78%);
-      --surface-bg: rgba(255, 255, 255, 0.88);
-      --surface-border: rgba(15, 23, 42, 0.28);
-      --table-border: rgba(15, 23, 42, 0.28);
+      --bg-base: #c7d6e6;
+      --pill-bg: rgba(255, 255, 255, 0.84);
+      --pill-border: rgba(15, 23, 42, 0.18);
+      --pill-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
       --text-main: #0f172a;
       --text-muted: #334155;
       --accent: #059669;
-      --accent-glow: rgba(5, 150, 105, 0.35);
+      --accent-glow: rgba(5, 150, 105, 0.38);
       --warn: #b45309;
       --danger: #dc2626;
-      --overlay-bg: rgba(203, 213, 225, 0.92);
+      --overlay-bg: rgba(226, 232, 240, 0.9);
       --card-bg: #ffffff;
-      --card-border: rgba(15, 23, 42, 0.36);
-      --card-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
+      --card-border: rgba(15, 23, 42, 0.32);
+      --card-shadow: 0 6px 14px rgba(15, 23, 42, 0.24);
       --card-red: #dc2626;
       --card-black: #0f172a;
       --back-border: rgba(15, 23, 42, 0.48);
@@ -66,24 +64,13 @@
     html, body {
       margin: 0;
       padding: 0;
-      width: 100%;
+      width: 100vw;
       height: 100dvh;
       overflow: hidden;
       touch-action: none;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background-color: var(--bg-base);
-      background-image: var(--bg-grad);
       color: var(--text-main);
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 10px 10px;
-      gap: 6px;
     }
 
     .mono {
@@ -92,236 +79,13 @@
     }
 
     /* ==========================================
-       2. CENTERED STUDIO HEADER + CONTROLS
+       2. FULL-BLEED SCENIC BACKDROP (z-index: 0)
        ========================================== */
-    .app-header {
-      width: 100%;
-      max-width: 520px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-      z-index: 20;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .status-led {
-      width: 9px;
-      height: 9px;
-      border-radius: 9999px;
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent);
-      flex-shrink: 0;
-      transition: background-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .status-led.is-streak {
-      background: var(--warn);
-      box-shadow: 0 0 12px var(--warn);
-      animation: ledPulse 1s ease-in-out infinite;
-    }
-    .status-led.is-over {
-      background: var(--danger);
-      box-shadow: 0 0 12px var(--danger);
-    }
-
-    @keyframes ledPulse {
-      0%, 100% { transform: scale(1); opacity: 0.85; }
-      50% { transform: scale(1.25); opacity: 1; }
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.03em;
-      line-height: 1.05;
-      text-transform: uppercase;
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      text-align: center;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9999px;
-      background: transparent;
-      border: 1px solid transparent;
-      color: var(--text-main);
-      font-size: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
-    }
-    .icon-btn:hover { background: rgba(148, 163, 184, 0.18); }
-    .icon-btn:active { transform: scale(0.88); }
-    .icon-btn:disabled { opacity: 0.3; cursor: default; }
-
-    /* ==========================================
-       3. 4-COLUMN STATS ROW + STREAK-TO-10 TRACKER
-       ========================================== */
-    .stats-row {
-      width: 100%;
-      max-width: 520px;
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      text-align: center;
-      padding: 6px 6px;
-      border-radius: 14px;
-      background: var(--surface-bg);
-      border: 1.5px solid var(--surface-border);
-      box-shadow: 0 8px 20px rgba(2, 6, 23, 0.22);
-      flex-shrink: 0;
-      z-index: 20;
-    }
-
-    .stats-row > div:not(:last-child),
-    .stats-row > button:not(:last-child) {
-      border-right: 1px solid var(--surface-border);
-    }
-
-    .stat-btn {
-      background: transparent;
-      border: none;
-      color: inherit;
-      padding: 0;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .stat-btn:active { transform: scale(0.95); }
-
-    .stat-label {
-      font-size: 8.5px;
-      font-weight: 800;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-    }
-
-    .stat-val {
-      font-size: 15px;
-      font-weight: 900;
-      line-height: 1.25;
-      margin-top: 1px;
-    }
-    .stat-accent { color: var(--accent); }
-    .stat-warn { color: var(--warn); }
-
-    /* Live Running Streak-to-10 & Longest Streak Tracker */
-    .streak-tracker {
-      width: 100%;
-      max-width: 520px;
-      padding: 6px 10px 7px;
-      border-radius: 12px;
-      background: var(--surface-bg);
-      border: 1.5px solid var(--surface-border);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      flex-shrink: 0;
-      z-index: 20;
-    }
-
-    .streak-tracker-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 9.5px;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .streak-count-text {
-      color: var(--warn);
-      transition: color 0.2s ease;
-    }
-
-    .streak-count-text.is-bonus {
-      color: var(--accent);
-      text-shadow: 0 0 8px var(--accent-glow);
-    }
-
-    .streak-longest-text {
-      color: var(--text-muted);
-    }
-
-    .streak-pips {
-      display: grid;
-      grid-template-columns: repeat(10, 1fr);
-      gap: 4px;
-    }
-
-    .streak-pip {
-      height: 7px;
-      border-radius: 9999px;
-      background: rgba(148, 163, 184, 0.22);
-      border: 1px solid rgba(148, 163, 184, 0.18);
-      transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
-    }
-
-    .streak-pip.filled {
-      background: linear-gradient(90deg, #f59e0b 0%, #fde047 100%);
-      border-color: rgba(254, 240, 138, 0.85);
-      box-shadow: 0 0 8px rgba(245, 158, 11, 0.65);
-      transform: scaleY(1.15);
-    }
-
-    .streak-pip.filled.bonus-tier {
-      background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
-      border-color: rgba(110, 231, 183, 0.9);
-      box-shadow: 0 0 10px rgba(16, 185, 129, 0.78);
-    }
-
-    /* ==========================================
-       4. SCENIC PLAYFIELD & DOCK
-       ========================================== */
-    .stage-frame {
-      position: relative;
-      width: 100%;
-      max-width: 520px;
-      flex: 1;
-      min-height: 0;
-      border-radius: 20px;
-      border: 1.5px solid var(--table-border);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 10px 10px 12px;
-      box-shadow: 0 16px 36px rgba(2, 6, 23, 0.34);
-    }
-
     .scene-bg {
-      position: absolute;
+      position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       z-index: 0;
       pointer-events: none;
     }
@@ -333,59 +97,344 @@
     }
 
     .scene-vignette {
-      position: absolute;
+      position: fixed;
       inset: 0;
       z-index: 1;
       pointer-events: none;
-      background: radial-gradient(circle at 50% 42%, transparent 32%, rgba(2, 6, 23, 0.45) 100%);
+      background: radial-gradient(circle at 50% 42%, transparent 38%, rgba(2, 6, 23, 0.36) 100%);
+    }
+
+    /* ==========================================
+       3. FAIRY LIGHTS & SNOW LAYER
+       ========================================== */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 16px;
+      display: none;
+      align-items: flex-start;
+      justify-content: space-around;
+      padding: 0 6px;
+      pointer-events: none;
+      z-index: 20;
+      overflow: hidden;
+    }
+
+    html[data-holiday="xmas"] .fairy-lights { display: flex; }
+
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(30, 41, 59, 0.72) 6%, rgba(30, 41, 59, 0.72) 94%, transparent);
+    }
+
+    .bulb {
+      position: relative;
+      top: 4px;
+      width: 7px;
+      height: 9px;
+      border-radius: 50% 50% 55% 55%;
+      animation: bulbGlow 1.9s ease-in-out infinite alternate;
+    }
+
+    .bulb.b-red  { background: #fb7185; box-shadow: 0 0 9px #ef4444, 0 0 16px rgba(239, 68, 68, 0.55); animation-delay: 0s; }
+    .bulb.b-grn  { background: #4ade80; box-shadow: 0 0 9px #10b981, 0 0 16px rgba(16, 185, 129, 0.55); animation-delay: 0.45s; }
+    .bulb.b-gold { background: #fde047; box-shadow: 0 0 9px #f59e0b, 0 0 16px rgba(245, 158, 11, 0.55); animation-delay: 0.9s; }
+    .bulb.b-ice  { background: #7dd3fc; box-shadow: 0 0 9px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.55); animation-delay: 1.35s; }
+
+    @keyframes bulbGlow {
+      0%   { opacity: 0.52; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .snow-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      overflow: hidden;
+      display: none;
+    }
+
+    html[data-holiday="xmas"] .snow-layer { display: block; }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      border-radius: 9999px;
+      background: #ffffff;
+      opacity: 0.42;
+      filter: blur(0.4px);
+      animation: snowFall linear infinite;
+      will-change: transform;
+    }
+
+    html[data-theme="light"] .snowflake {
+      background: #f8fafc;
+      opacity: 0.65;
+      box-shadow: 0 0 4px rgba(15, 23, 42, 0.25);
+    }
+
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -16px, 0); }
+      50%  { transform: translate3d(var(--sway, 16px), 52dvh, 0); }
+      100% { transform: translate3d(calc(var(--sway, 16px) * -0.4), 104dvh, 0); }
+    }
+
+    /* ==========================================
+       4. FLOATING TOP HUD BAR (z-index: 30)
+       ========================================== */
+    .top-hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 30;
+      pointer-events: none;
+      flex-wrap: wrap;
+    }
+
+    .top-hud > * {
+      pointer-events: auto;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      white-space: nowrap;
+    }
+
+    .hud-pill.clickable {
+      cursor: pointer;
+      color: inherit;
+      transition: transform 0.12s ease;
+    }
+
+    .hud-pill.clickable:active {
+      transform: scale(0.95);
+    }
+
+    .status-led {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+      flex-shrink: 0;
+    }
+
+    .status-led.is-streak {
+      background: var(--warn);
+      box-shadow: 0 0 12px var(--warn);
+      animation: ledPulse 1s ease-in-out infinite;
+    }
+
+    .status-led.is-over {
+      background: var(--danger);
+      box-shadow: 0 0 12px var(--danger);
+    }
+
+    @keyframes ledPulse {
+      0%, 100% { transform: scale(1); opacity: 0.85; }
+      50% { transform: scale(1.3); opacity: 1; }
+    }
+
+    .pill-muted {
+      color: var(--text-muted);
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .pill-val {
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+
+    .pill-accent { color: var(--accent); }
+    .pill-warn { color: var(--warn); }
+
+    /* Center Streak-to-10 Progress Pill */
+    .streak-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 14px;
+      border-radius: 9999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+    }
+
+    .streak-label {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--warn);
+      white-space: nowrap;
+    }
+
+    .streak-label.is-bonus {
+      color: var(--accent);
+      text-shadow: 0 0 8px var(--accent-glow);
+    }
+
+    .streak-pips {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .streak-pip {
+      width: 9px;
+      height: 9px;
+      border-radius: 9999px;
+      background: rgba(148, 163, 184, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      transition: background-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .streak-pip.filled {
+      background: linear-gradient(135deg, #fde047 0%, #f59e0b 100%);
+      border-color: #fef08a;
+      box-shadow: 0 0 8px rgba(245, 158, 11, 0.78);
+      transform: scale(1.18);
+    }
+
+    .streak-pip.filled.bonus-tier {
+      background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+      border-color: #6ee7b7;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.85);
+    }
+
+    .streak-longest {
+      font-size: 9.5px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Right Glassmorphic Icon Buttons */
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-main);
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .icon-btn:active { transform: scale(0.9); }
+
+    html[data-holiday="xmas"] #btn-xmas {
+      background: rgba(16, 185, 129, 0.28);
+      border-color: rgba(251, 191, 36, 0.75);
+      box-shadow: 0 0 12px rgba(251, 191, 36, 0.4);
+    }
+
+    /* ==========================================
+       5. OPEN PLAYFIELD BOARD (z-index: 10)
+       ========================================== */
+    .open-board {
+      position: fixed;
+      top: 68px;
+      bottom: 138px;
+      left: 0;
+      right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
     }
 
     .board-area {
       position: relative;
-      z-index: 5;
-      width: 100%;
-      flex: 1;
-      min-height: 0;
+      width: min(94vw, 860px);
+      height: 100%;
     }
 
-    .stage-badge {
-      position: absolute;
-      top: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 3px 10px;
-      border-radius: 9999px;
-      background: rgba(15, 23, 42, 0.56);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      color: #e2e8f0;
-      font-size: 9px;
-      font-weight: 800;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      pointer-events: none;
-      z-index: 2;
-    }
-
-    /* Dock strictly inside playfield: Undo/Do-Over | Stock | Active */
-    .dock {
-      position: relative;
-      z-index: 10;
+    /* ==========================================
+       6. FLOATING BOTTOM DOCK (z-index: 25)
+       ========================================== */
+    .bottom-dock {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 124px;
+      padding: 0 20px 16px;
       display: flex;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      width: 100%;
-      padding: 8px 6px 0;
-      gap: 12px;
-      flex-shrink: 0;
+      z-index: 25;
+      pointer-events: none;
     }
 
-    .dock-piles {
+    .bottom-dock > * {
+      pointer-events: auto;
+    }
+
+    .dock-left {
       display: flex;
-      align-items: center;
+      align-items: flex-end;
+      min-width: 78px;
+    }
+
+    .dock-center {
+      display: flex;
+      align-items: flex-end;
       justify-content: center;
-      gap: clamp(16px, 6vw, 36px);
-      flex: 1;
+      gap: clamp(18px, 5vw, 44px);
+    }
+
+    .dock-right {
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      min-width: 78px;
     }
 
     .pile-wrap {
@@ -396,22 +445,70 @@
     }
 
     .pile-label {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 900;
       letter-spacing: 0.16em;
-      color: rgba(248, 250, 252, 0.88);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+      color: #f8fafc;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
     }
 
-    /* Large Dock Undo / Do-Over Button */
+    .pile-box {
+      position: relative;
+      width: var(--card-w, 60px);
+      height: var(--card-h, 82px);
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.36);
+      border: 1.5px dashed rgba(248, 250, 252, 0.44);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .pile-box.drop-ok {
+      border-color: #34d399;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.6), 0 0 22px rgba(16, 185, 129, 0.6);
+      transform: scale(1.06);
+    }
+
+    .pile-box.drop-bad {
+      border-color: #f87171;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.6);
+    }
+
+    .pile-count {
+      position: absolute;
+      bottom: -6px;
+      right: -8px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 1.5px solid rgba(255, 255, 255, 0.5);
+      color: #f8fafc;
+      font-size: 10.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    /* Large Undo / Do-Over Button (Bottom-Left) */
     .undo-dock-btn {
       position: relative;
-      width: clamp(58px, 16vw, 68px);
-      height: var(--card-h, 74px);
-      border-radius: 12px;
-      background: rgba(15, 23, 42, 0.72);
-      border: 1.5px solid rgba(251, 191, 36, 0.58);
-      color: #f8fafc;
+      width: clamp(64px, 16vw, 76px);
+      height: clamp(64px, 16vw, 76px);
+      border-radius: 16px;
+      background: var(--pill-bg);
+      border: 1.5px solid rgba(251, 191, 36, 0.68);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.42);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text-main);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -419,15 +516,7 @@
       gap: 2px;
       cursor: pointer;
       padding: 0;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42);
       transition: transform 0.12s ease, opacity 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-    }
-
-    html[data-theme="light"] .undo-dock-btn {
-      background: rgba(255, 255, 255, 0.9);
-      color: #0f172a;
-      border-color: rgba(180, 83, 9, 0.55);
-      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.2);
     }
 
     .undo-dock-btn:active:not(:disabled) {
@@ -441,16 +530,15 @@
     }
 
     .undo-icon {
-      font-size: 26px;
+      font-size: 28px;
       line-height: 1;
       font-weight: 900;
     }
 
     .undo-text {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 900;
       letter-spacing: 0.12em;
-      text-transform: uppercase;
     }
 
     .doover-badge {
@@ -476,75 +564,46 @@
     .undo-dock-btn.bonus-pop {
       animation: bonusPop 0.55s cubic-bezier(0.22, 1.4, 0.36, 1);
       border-color: #fde047;
-      box-shadow: 0 0 22px rgba(253, 224, 71, 0.85);
+      box-shadow: 0 0 24px rgba(253, 224, 71, 0.9);
     }
 
     @keyframes bonusPop {
       0%   { transform: scale(1); }
-      40%  { transform: scale(1.18); }
-      75%  { transform: scale(0.95); }
+      40%  { transform: scale(1.2); }
+      75%  { transform: scale(0.94); }
       100% { transform: scale(1); }
     }
 
-    .pile-box {
-      position: relative;
-      width: var(--card-w, 54px);
-      height: var(--card-h, 74px);
-      border-radius: 9px;
-      background: rgba(15, 23, 42, 0.36);
-      border: 1.5px dashed rgba(248, 250, 252, 0.36);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-    }
-
-    .pile-box.drop-ok {
-      border-color: #34d399;
-      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.55), 0 0 22px rgba(16, 185, 129, 0.55);
-      transform: scale(1.06);
-    }
-
-    .pile-box.drop-bad {
-      border-color: #f87171;
-      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.55);
-    }
-
-    .pile-count {
-      position: absolute;
-      bottom: -6px;
-      right: -8px;
-      min-width: 20px;
-      height: 20px;
-      padding: 0 5px;
+    .scene-pill {
+      padding: 7px 12px;
       border-radius: 9999px;
-      background: #0f172a;
-      border: 1.5px solid rgba(255, 255, 255, 0.4);
-      color: #f8fafc;
+      background: var(--pill-bg);
+      border: 1px solid var(--pill-border);
+      box-shadow: var(--pill-shadow);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       font-size: 10px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 6;
-      pointer-events: none;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-main);
+      white-space: nowrap;
     }
 
     /* ==========================================
-       5. PLAYING CARDS & ORNAMENTAL BACKS
+       7. PLAYING CARDS & ORNAMENTAL BACKS
        ========================================== */
     .card {
       position: absolute;
-      width: var(--card-w, 54px);
-      height: var(--card-h, 74px);
-      border-radius: 9px;
+      width: var(--card-w, 60px);
+      height: var(--card-h, 82px);
+      border-radius: 10px;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       box-shadow: var(--card-shadow);
       overflow: hidden;
       touch-action: none;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
     .card.red { color: var(--card-red); }
@@ -563,8 +622,8 @@
       content: "";
       position: absolute;
       inset: 5px;
-      border-radius: 5px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
       pointer-events: none;
     }
 
@@ -573,24 +632,36 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       transform: translate(-50%, -50%) rotate(45deg);
-      border: 1.5px solid rgba(255, 255, 255, 0.3);
+      border: 1.5px solid rgba(255, 255, 255, 0.32);
       pointer-events: none;
+    }
+
+    html[data-holiday="xmas"] .card.face-down {
+      background-image:
+        repeating-linear-gradient(45deg, transparent 0px, transparent 5px, rgba(251, 191, 36, 0.24) 5px, rgba(251, 191, 36, 0.24) 7px),
+        repeating-linear-gradient(-45deg, transparent 0px, transparent 5px, rgba(251, 191, 36, 0.24) 5px, rgba(251, 191, 36, 0.24) 7px),
+        linear-gradient(155deg, #991b1b 0%, #450a0a 52%, #065f46 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.8);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(254, 240, 138, 0.28);
+    }
+
+    html[data-holiday="xmas"] .card.face-down::before {
+      border-color: rgba(253, 224, 71, 0.8);
     }
 
     .card.playable {
       cursor: grab;
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.44);
     }
 
     .card.playable:hover {
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.52), 0 0 0 1.5px rgba(16, 185, 129, 0.45);
+      box-shadow: 0 10px 22px rgba(0, 0, 0, 0.54), 0 0 0 2px rgba(16, 185, 129, 0.55);
     }
 
     .card.is-match-hint {
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.44), 0 0 0 2px rgba(253, 224, 71, 0.72);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.46), 0 0 0 2.5px rgba(253, 224, 71, 0.82);
     }
 
     .card.shake {
@@ -599,15 +670,15 @@
 
     @keyframes cardShake {
       0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-5px); }
-      75% { transform: translateX(5px); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
     }
 
     .card-corner {
       position: absolute;
-      top: 3px;
-      left: 4px;
-      right: 4px;
+      top: 4px;
+      left: 5px;
+      right: 5px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -616,13 +687,13 @@
     }
 
     .card-rank {
-      font-size: clamp(12px, 3.6vw, 17px);
+      font-size: clamp(13px, 3vw, 20px);
       font-weight: 900;
       letter-spacing: -0.04em;
     }
 
     .card-suit-sm {
-      font-size: clamp(10px, 3vw, 14px);
+      font-size: clamp(11px, 2.5vw, 16px);
       font-weight: 800;
     }
 
@@ -633,7 +704,7 @@
       align-items: center;
       justify-content: center;
       padding-top: 22%;
-      font-size: clamp(20px, 6.2vw, 32px);
+      font-size: clamp(22px, 5vw, 38px);
       opacity: 0.92;
       pointer-events: none;
     }
@@ -643,7 +714,7 @@
     }
 
     @keyframes dealPop {
-      from { opacity: 0; transform: translateY(-22px) scale(0.84); }
+      from { opacity: 0; transform: translateY(-24px) scale(0.84); }
       to   { opacity: 1; transform: translateY(0) scale(1); }
     }
 
@@ -652,12 +723,12 @@
       z-index: 1000;
       pointer-events: none;
       margin: 0;
-      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.52));
+      filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55));
       transition: none !important;
     }
 
     /* ==========================================
-       6. GRAND HARVEST 3D MID-AIR FLIP & FX
+       8. GRAND HARVEST 3D MID-AIR FLIP & FX
        ========================================== */
     .flight-stage {
       position: fixed;
@@ -681,7 +752,7 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      border-radius: 9px;
+      border-radius: 10px;
       overflow: hidden;
     }
 
@@ -696,6 +767,16 @@
       background: radial-gradient(circle, #ffffff 0%, #fde047 45%, rgba(245, 158, 11, 0) 78%);
       box-shadow: 0 0 8px rgba(253, 224, 71, 0.85);
       animation: sparkleFade 0.42s ease-out forwards;
+    }
+
+    html[data-holiday="xmas"] .flight-sparkle.sp-red {
+      background: radial-gradient(circle, #ffffff 0%, #fb7185 45%, rgba(239, 68, 68, 0) 78%);
+      box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
+    }
+
+    html[data-holiday="xmas"] .flight-sparkle.sp-ice {
+      background: radial-gradient(circle, #ffffff 0%, #7dd3fc 45%, rgba(56, 189, 248, 0) 78%);
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
     }
 
     @keyframes sparkleFade {
@@ -719,7 +800,7 @@
       z-index: 1080;
       border-radius: 9999px;
       border: 2.5px solid #fde047;
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.75);
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.78);
       pointer-events: none;
       transform: translate(-50%, -50%) scale(0.4);
       animation: shockwaveExpand 0.42s ease-out forwards;
@@ -734,10 +815,10 @@
       position: fixed;
       z-index: 1150;
       pointer-events: none;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 900;
       color: #fde047;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.88);
       transform: translate(-50%, -50%);
       animation: popupRise 0.82s ease-out forwards;
       white-space: nowrap;
@@ -745,12 +826,12 @@
 
     @keyframes popupRise {
       0%   { opacity: 1; transform: translate(-50%, -20%) scale(0.85); }
-      30%  { opacity: 1; transform: translate(-50%, -85%) scale(1.12); }
+      30%  { opacity: 1; transform: translate(-50%, -85%) scale(1.14); }
       100% { opacity: 0; transform: translate(-50%, -155%) scale(1); }
     }
 
     /* ==========================================
-       7. OVERLAY (WIN / OUT OF MOVES)
+       9. OVERLAY (WIN / OUT OF MOVES)
        ========================================== */
     .overlay {
       position: fixed;
@@ -771,7 +852,7 @@
 
     .overlay-title {
       margin: 0;
-      font-size: 30px;
+      font-size: 32px;
       font-weight: 900;
       letter-spacing: -0.02em;
     }
@@ -779,7 +860,7 @@
     .overlay-sub {
       margin: 0 0 8px;
       font-size: 14px;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text-muted);
       white-space: pre-line;
     }
@@ -810,8 +891,8 @@
     }
 
     .btn-secondary {
-      background: var(--surface-bg);
-      border: 1.5px solid var(--surface-border);
+      background: var(--pill-bg);
+      border: 1.5px solid var(--pill-border);
       color: var(--text-main);
       font-size: 13px;
       font-weight: 800;
@@ -824,146 +905,54 @@
     .btn-secondary:active { transform: translateY(2px); }
     .btn-secondary:disabled { opacity: 0.35; cursor: default; }
 
-    /* ==========================================
-       8. CHRISTMAS / HOLIDAY THEME OVERRIDES
-       ========================================== */
-    html[data-holiday="xmas"] {
-      --back-border: rgba(251, 191, 36, 0.72);
-    }
-
-    html[data-holiday="xmas"] .card.face-down {
-      background-image:
-        repeating-linear-gradient(45deg, transparent 0px, transparent 5px, rgba(251, 191, 36, 0.24) 5px, rgba(251, 191, 36, 0.24) 7px),
-        repeating-linear-gradient(-45deg, transparent 0px, transparent 5px, rgba(251, 191, 36, 0.24) 5px, rgba(251, 191, 36, 0.24) 7px),
-        linear-gradient(155deg, #991b1b 0%, #450a0a 52%, #065f46 100%);
-      border: 1.5px solid rgba(251, 191, 36, 0.78);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(254, 240, 138, 0.25);
-    }
-
-    html[data-holiday="xmas"] .card.face-down::before {
-      border-color: rgba(253, 224, 71, 0.78);
-    }
-
-    html[data-holiday="xmas"] .card.face-down::after {
-      border-color: rgba(254, 243, 199, 0.36);
-    }
-
-    html[data-holiday="xmas"] #btn-xmas {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: rgba(251, 191, 36, 0.65);
-      box-shadow: 0 0 10px rgba(251, 191, 36, 0.35);
-    }
-
-    .fairy-lights {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 16px;
-      display: none;
-      align-items: flex-start;
-      justify-content: space-around;
-      padding: 0 6px;
-      pointer-events: none;
-      z-index: 950;
-      overflow: hidden;
-    }
-
-    html[data-holiday="xmas"] .fairy-lights { display: flex; }
-
-    .fairy-lights::before {
-      content: "";
-      position: absolute;
-      top: 3px;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, rgba(30, 41, 59, 0.75) 6%, rgba(30, 41, 59, 0.75) 94%, transparent);
-    }
-
-    .bulb {
-      position: relative;
-      top: 4px;
-      width: 7px;
-      height: 9px;
-      border-radius: 50% 50% 55% 55%;
-      animation: bulbGlow 1.9s ease-in-out infinite alternate;
-    }
-
-    .bulb.b-red  { background: #fb7185; box-shadow: 0 0 9px #ef4444, 0 0 16px rgba(239, 68, 68, 0.55); animation-delay: 0s; }
-    .bulb.b-grn  { background: #4ade80; box-shadow: 0 0 9px #10b981, 0 0 16px rgba(16, 185, 129, 0.55); animation-delay: 0.45s; }
-    .bulb.b-gold { background: #fde047; box-shadow: 0 0 9px #f59e0b, 0 0 16px rgba(245, 158, 11, 0.55); animation-delay: 0.9s; }
-    .bulb.b-ice  { background: #7dd3fc; box-shadow: 0 0 9px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.55); animation-delay: 1.35s; }
-
-    @keyframes bulbGlow {
-      0%   { opacity: 0.52; transform: scale(0.88); }
-      100% { opacity: 1; transform: scale(1.08); }
-    }
-
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 940;
-      overflow: hidden;
-      display: none;
-    }
-
-    html[data-holiday="xmas"] .snow-layer { display: block; }
-
-    .snowflake {
-      position: absolute;
-      top: -12px;
-      border-radius: 9999px;
-      background: #ffffff;
-      opacity: 0.35;
-      filter: blur(0.4px);
-      animation: snowFall linear infinite;
-      will-change: transform;
-    }
-
-    html[data-theme="light"] .snowflake {
-      background: #f8fafc;
-      opacity: 0.58;
-      box-shadow: 0 0 4px rgba(15, 23, 42, 0.22);
-    }
-
-    @keyframes snowFall {
-      0%   { transform: translate3d(0, -16px, 0); }
-      50%  { transform: translate3d(var(--sway, 16px), 52dvh, 0); }
-      100% { transform: translate3d(calc(var(--sway, 16px) * -0.4), 104dvh, 0); }
-    }
-
-    html[data-holiday="xmas"] .flight-sparkle.sp-red {
-      background: radial-gradient(circle, #ffffff 0%, #fb7185 45%, rgba(239, 68, 68, 0) 78%);
-      box-shadow: 0 0 8px rgba(244, 63, 94, 0.85);
-    }
-    html[data-holiday="xmas"] .flight-sparkle.sp-ice {
-      background: radial-gradient(circle, #ffffff 0%, #7dd3fc 45%, rgba(56, 189, 248, 0) 78%);
-      box-shadow: 0 0 8px rgba(56, 189, 248, 0.85);
-    }
-    html[data-holiday="xmas"] .waste-shockwave {
-      border-color: #fde047;
-      box-shadow: 0 0 18px rgba(253, 224, 71, 0.85), inset 0 0 12px rgba(251, 113, 133, 0.4);
+    @media (max-width: 680px) {
+      .top-hud { padding: 14px 10px 6px; justify-content: center; gap: 6px; }
+      .streak-pill { order: 3; width: 100%; justify-content: space-between; padding: 5px 12px; }
+      .open-board { top: 104px; bottom: 118px; }
+      .bottom-dock { height: 114px; padding: 0 12px 12px; }
+      .scene-pill { font-size: 9px; padding: 6px 9px; }
+      .dock-right { min-width: 64px; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Festive Fairy Lights & Falling Snow (visible when data-holiday="xmas") -->
+  <!-- Full-Bleed Scenic SVG Backdrop -->
+  <div id="scene-bg" class="scene-bg" aria-hidden="true"></div>
+  <div class="scene-vignette" aria-hidden="true"></div>
+
+  <!-- Fairy Lights & Falling Snow -->
   <div id="fairy-lights" class="fairy-lights" aria-hidden="true"></div>
   <div id="snow-layer" class="snow-layer" aria-hidden="true"></div>
 
-  <!-- 1. Centered Studio Header + Controls -->
-  <header class="app-header">
-    <div class="brand">
-      <span id="status-led" class="status-led" aria-hidden="true"></span>
-      <div>
-        <h1 class="brand-title">ATOMIC 2 GAMES</h1>
-        <p class="brand-sub">STUDIO EDITION</p>
+  <!-- Floating Top HUD Bar -->
+  <header class="top-hud">
+    <div class="hud-group">
+      <div class="hud-pill">
+        <span id="status-led" class="status-led" aria-hidden="true"></span>
+        <span>ATOMIC 2</span>
       </div>
+      <div class="hud-pill mono">
+        <span class="pill-muted">Score</span>
+        <span id="score-val" class="pill-val pill-accent">0</span>
+      </div>
+      <div class="hud-pill mono">
+        <span class="pill-muted">Best</span>
+        <span id="best-val" class="pill-val">0</span>
+      </div>
+      <button id="btn-stage" type="button" class="hud-pill clickable mono" title="Switch Stage Layout">
+        <span class="pill-muted">Stage</span>
+        <span id="stage-val" class="pill-val">1/5</span>
+      </button>
     </div>
-    <div class="header-actions">
+
+    <div class="streak-pill mono" aria-label="Streak to 10 Tracker">
+      <span id="streak-count-text" class="streak-label">0/10</span>
+      <div id="streak-pips" class="streak-pips" aria-hidden="true"></div>
+      <span id="streak-longest-text" class="streak-longest">LONGEST: 0</span>
+    </div>
+
+    <div class="hud-group">
       <button id="btn-restart" type="button" class="icon-btn" title="New Deal" aria-label="New Deal">↺</button>
       <button id="btn-xmas" type="button" class="icon-btn" title="Toggle Christmas Theme" aria-label="Toggle Christmas Theme">🎄</button>
       <button id="btn-sound" type="button" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">🔊</button>
@@ -971,68 +960,38 @@
     </div>
   </header>
 
-  <!-- 2. 4-Column Bordered Stats Row -->
-  <section class="stats-row" aria-label="Game Stats">
-    <button id="btn-stage" type="button" class="stat-btn" title="Tap to switch stage layout">
-      <span class="stat-label">Stage</span>
-      <span id="stage-val" class="stat-val mono">1/5</span>
-    </button>
-    <div>
-      <div class="stat-label">Score</div>
-      <div id="score-val" class="stat-val mono stat-accent">0</div>
-    </div>
-    <div>
-      <div class="stat-label">Streak</div>
-      <div id="streak-val" class="stat-val mono stat-warn">0x</div>
-    </div>
-    <div>
-      <div class="stat-label">Best</div>
-      <div id="best-val" class="stat-val mono">0</div>
-    </div>
-  </section>
-
-  <!-- 3. Live Running Streak-to-10 & Longest Streak Tracker -->
-  <section class="streak-tracker" aria-label="Streak to 10 Tracker">
-    <div class="streak-tracker-head mono">
-      <span id="streak-count-text" class="streak-count-text">STREAK: 0 / 10</span>
-      <span id="streak-longest-text" class="streak-longest-text">LONGEST: 0</span>
-    </div>
-    <div id="streak-pips" class="streak-pips" aria-hidden="true"></div>
-  </section>
-
-  <!-- 4. Scenic Playfield -->
-  <main class="stage-frame" aria-label="TriPeaks Playfield">
-    <div id="scene-bg" class="scene-bg" aria-hidden="true"></div>
-    <div class="scene-vignette" aria-hidden="true"></div>
-
-    <div id="board-area" class="board-area">
-      <div id="stage-badge" class="stage-badge">Classic Peaks</div>
-    </div>
-
-    <div class="dock">
-      <div class="pile-wrap">
-        <button id="btn-undo" type="button" class="undo-dock-btn" title="Do-Over (Undo last move)" aria-label="Undo Move" disabled>
-          <span class="undo-icon" aria-hidden="true">↶</span>
-          <span class="undo-text">UNDO</span>
-          <span id="doover-badge" class="doover-badge mono">1</span>
-        </button>
-        <span class="pile-label">DO-OVER</span>
-      </div>
-
-      <div class="dock-piles">
-        <div class="pile-wrap">
-          <div id="stock-box" class="pile-box" aria-label="Stock Pile"></div>
-          <span class="pile-label">STOCK</span>
-        </div>
-        <div class="pile-wrap">
-          <div id="waste-box" class="pile-box" aria-label="Active Waste Pile"></div>
-          <span class="pile-label">ACTIVE</span>
-        </div>
-      </div>
-    </div>
+  <!-- Open Playfield Board -->
+  <main class="open-board" aria-label="TriPeaks Playfield">
+    <div id="board-area" class="board-area"></div>
   </main>
 
-  <!-- 5. Win / Out-of-Moves Overlay -->
+  <!-- Floating Bottom Dock -->
+  <footer class="bottom-dock">
+    <div class="dock-left">
+      <button id="btn-undo" type="button" class="undo-dock-btn" title="Do-Over (Undo last move)" aria-label="Undo Move" disabled>
+        <span class="undo-icon" aria-hidden="true">↶</span>
+        <span class="undo-text">UNDO</span>
+        <span id="doover-badge" class="doover-badge mono">1</span>
+      </button>
+    </div>
+
+    <div class="dock-center">
+      <div class="pile-wrap">
+        <div id="stock-box" class="pile-box" aria-label="Stock Pile"></div>
+        <span class="pile-label">STOCK</span>
+      </div>
+      <div class="pile-wrap">
+        <div id="waste-box" class="pile-box" aria-label="Active Waste Pile"></div>
+        <span class="pile-label">ACTIVE</span>
+      </div>
+    </div>
+
+    <div class="dock-right">
+      <div id="scene-pill" class="scene-pill mono">Cozy Cabin</div>
+    </div>
+  </footer>
+
+  <!-- Win / Out-of-Moves Overlay -->
   <div id="overlay" class="overlay hidden" role="dialog" aria-modal="true">
     <h2 id="overlay-title" class="overlay-title">STAGE CLEAR!</h2>
     <p id="overlay-sub" class="overlay-sub"></p>
@@ -1126,12 +1085,11 @@
         var statusLed = document.getElementById('status-led');
         var stageValEl = document.getElementById('stage-val');
         var scoreEl = document.getElementById('score-val');
-        var streakEl = document.getElementById('streak-val');
         var bestEl = document.getElementById('best-val');
         var streakCountText = document.getElementById('streak-count-text');
         var streakLongestText = document.getElementById('streak-longest-text');
         var streakPipsEl = document.getElementById('streak-pips');
-        var stageBadgeEl = document.getElementById('stage-badge');
+        var scenePillEl = document.getElementById('scene-pill');
         var sceneBgEl = document.getElementById('scene-bg');
         var boardAreaEl = document.getElementById('board-area');
         var stockBoxEl = document.getElementById('stock-box');
@@ -1203,7 +1161,7 @@
 
         function renderSceneBackdrop(container, theme) {
           container.innerHTML = '';
-          var svg = svgEl('svg', { viewBox: '0 0 400 520', preserveAspectRatio: 'xMidYMid slice' });
+          var svg = svgEl('svg', { viewBox: '0 0 1200 760', preserveAspectRatio: 'xMidYMid slice' });
           var defs = svgEl('defs');
           svg.appendChild(defs);
 
@@ -1217,28 +1175,27 @@
               moonGlow.appendChild(svgEl('stop', { offset: '45%', 'stop-color': '#fde68a', 'stop-opacity': '0.32' }));
               moonGlow.appendChild(svgEl('stop', { offset: '100%', 'stop-color': '#7dd3fc', 'stop-opacity': '0' }));
               defs.appendChild(moonGlow);
-              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX0)' }));
-              svg.appendChild(svgEl('circle', { cx: 318, cy: 96, r: 68, fill: 'url(#moonX0)' }));
-              svg.appendChild(svgEl('circle', { cx: 318, cy: 96, r: 22, fill: '#fef9c3', opacity: '0.92' }));
-              [[46, 54, 1.4], [108, 38, 1.2], [174, 68, 1.6], [238, 42, 1.3], [72, 118, 1.1], [202, 112, 1.2], [362, 134, 1.1]].forEach(function (st) {
+              svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyX0)' }));
+              svg.appendChild(svgEl('circle', { cx: 960, cy: 140, r: 95, fill: 'url(#moonX0)' }));
+              svg.appendChild(svgEl('circle', { cx: 960, cy: 140, r: 32, fill: '#fef9c3', opacity: '0.92' }));
+              [[120, 90, 2], [260, 62, 1.5], [410, 118, 2.2], [580, 68, 1.8], [760, 102, 1.6], [1080, 195, 1.8], [180, 190, 1.5]].forEach(function (st) {
                 svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#f8fafc', opacity: '0.82' }));
               });
-              svg.appendChild(svgEl('path', { d: 'M-10 330 L70 218 L155 312 L238 192 L328 298 L410 226 L410 520 L-10 520 Z', fill: '#1e3a5f', opacity: '0.9' }));
-              svg.appendChild(svgEl('path', { d: 'M70 218 L96 252 L80 245 L70 256 L58 244 L44 252 Z', fill: '#f1f5f9', opacity: '0.88' }));
-              svg.appendChild(svgEl('path', { d: 'M238 192 L268 232 L250 224 L238 236 L224 222 L208 232 Z', fill: '#f1f5f9', opacity: '0.88' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 362 Q105 318 220 356 T410 342 L410 520 L-10 520 Z', fill: '#cbd5e1', opacity: '0.32' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 398 Q125 362 260 395 T410 382 L410 520 L-10 520 Z', fill: '#e2e8f0', opacity: '0.24' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 434 Q150 406 290 432 T410 422 L410 520 L-10 520 Z', fill: '#0f293a', opacity: '0.88' }));
-              [{ x: 34, y: 360, s: 1.0 }, { x: 64, y: 374, s: 0.78 }, { x: 334, y: 366, s: 0.85 }, { x: 366, y: 356, s: 1.05 }].forEach(function (t) {
+              svg.appendChild(svgEl('path', { d: 'M-20 490 L210 310 L430 460 L690 275 L960 445 L1220 330 L1220 760 L-20 760 Z', fill: '#1e3a5f', opacity: '0.9' }));
+              svg.appendChild(svgEl('path', { d: 'M210 310 L262 365 L230 355 L210 374 L188 352 L160 365 Z', fill: '#f1f5f9', opacity: '0.88' }));
+              svg.appendChild(svgEl('path', { d: 'M690 275 L752 342 L718 330 L690 350 L662 328 L630 342 Z', fill: '#f1f5f9', opacity: '0.88' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 535 Q300 465 620 528 T1220 510 L1220 760 L-20 760 Z', fill: '#cbd5e1', opacity: '0.32' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 600 Q360 548 760 596 T1220 578 L1220 760 L-20 760 Z', fill: '#0f293a', opacity: '0.88' }));
+              [{ x: 110, y: 545, s: 1.5 }, { x: 185, y: 565, s: 1.15 }, { x: 1010, y: 550, s: 1.25 }, { x: 1095, y: 536, s: 1.55 }].forEach(function (t) {
                 var g = svgEl('g', { transform: 'translate(' + t.x + ',' + t.y + ') scale(' + t.s + ')' });
                 g.appendChild(svgEl('polygon', { points: '0,-42 -16,-14 16,-14', fill: '#065f46' }));
                 g.appendChild(svgEl('polygon', { points: '0,-26 -22,6 22,6', fill: '#064e3b' }));
-                g.appendChild(svgEl('polygon', { points: '0,-42 -8,-28 8,-28', fill: '#e2e8f0', opacity: '0.82' }));
+                g.appendChild(svgEl('polygon', { points: '0,-42 -8,-28 8,-28', fill: '#e2e8f0', opacity: '0.85' }));
                 g.appendChild(svgEl('polygon', { points: '0,-10 -26,24 26,24', fill: '#022c22' }));
                 g.appendChild(svgEl('rect', { x: -4, y: 24, width: 8, height: 10, fill: '#451a03' }));
                 svg.appendChild(g);
               });
-              var cab = svgEl('g', { transform: 'translate(182, 354)' });
+              var cab = svgEl('g', { transform: 'translate(570, 520) scale(1.4)' });
               cab.appendChild(svgEl('rect', { x: 0, y: 8, width: 34, height: 22, fill: '#3b1f0e' }));
               cab.appendChild(svgEl('polygon', { points: '-5,10 17,-6 39,10', fill: '#f1f5f9' }));
               cab.appendChild(svgEl('rect', { x: 6, y: 14, width: 9, height: 8, rx: 1, fill: '#fde047', opacity: '0.92' }));
@@ -1248,41 +1205,41 @@
               addLinearGrad(defs, 'skyX1', [['0%', '#030712'], ['45%', '#071b2e'], ['80%', '#0f2942'], ['100%', '#082032']]);
               addLinearGrad(defs, 'aur1', [['0%', '#2dd4bf'], ['50%', '#10b981'], ['100%', '#818cf8']]);
               addLinearGrad(defs, 'lakeX1', [['0%', '#0ea5e9'], ['45%', '#0f2942'], ['100%', '#081826']]);
-              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX1)' }));
-              [[32, 48, 1.5], [88, 28, 1.2], [146, 62, 1.7], [212, 34, 1.3], [276, 56, 1.5], [340, 32, 1.2], [372, 92, 1.4]].forEach(function (st) {
+              svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyX1)' }));
+              [[90, 80, 2], [240, 48, 1.5], [420, 96, 2.2], [640, 56, 1.8], [860, 88, 2], [1050, 52, 1.6], [1120, 145, 1.8]].forEach(function (st) {
                 svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#f8fafc', opacity: '0.88' }));
               });
-              svg.appendChild(svgEl('path', { d: 'M-20 190 Q90 95 210 175 T420 120 L420 225 Q290 165 180 235 T-20 215 Z', fill: 'url(#aur1)', opacity: '0.28' }));
-              svg.appendChild(svgEl('path', { d: 'M-20 140 Q120 65 250 138 T420 85 L420 155 Q270 115 140 175 T-20 165 Z', fill: '#34d399', opacity: '0.22' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 340 L60 225 L145 318 L220 205 L310 310 L385 215 L410 250 L410 380 L-10 380 Z', fill: '#11223a' }));
-              svg.appendChild(svgEl('rect', { x: 0, y: 368, width: 400, height: 152, fill: 'url(#lakeX1)', opacity: '0.88' }));
-              svg.appendChild(svgEl('ellipse', { cx: 200, cy: 425, rx: 145, ry: 22, fill: '#2dd4bf', opacity: '0.14' }));
+              svg.appendChild(svgEl('path', { d: 'M-40 270 Q280 120 620 250 T1240 170 L1240 320 Q880 230 540 340 T-40 300 Z', fill: 'url(#aur1)', opacity: '0.28' }));
+              svg.appendChild(svgEl('path', { d: 'M-40 200 Q340 85 720 195 T1240 115 L1240 215 Q820 165 440 245 T-40 235 Z', fill: '#34d399', opacity: '0.22' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 510 L180 340 L430 475 L660 305 L920 465 L1120 325 L1220 390 L1220 560 L-20 560 Z', fill: '#11223a' }));
+              svg.appendChild(svgEl('rect', { x: 0, y: 540, width: 1200, height: 220, fill: 'url(#lakeX1)', opacity: '0.88' }));
+              svg.appendChild(svgEl('ellipse', { cx: 600, cy: 625, rx: 380, ry: 34, fill: '#2dd4bf', opacity: '0.14' }));
             } else if (xmasIdx === 2) {
               addLinearGrad(defs, 'skyX2', [['0%', '#1f1024'], ['52%', '#4a1d34'], ['100%', '#7c2d12']]);
-              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX2)' }));
-              [[42, 46, 1.4], [116, 78, 1.2], [198, 42, 1.6], [282, 68, 1.3], [352, 48, 1.4]].forEach(function (st) {
+              svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyX2)' }));
+              [[130, 80, 2], [350, 125, 1.8], [590, 68, 2.2], [850, 108, 1.8], [1070, 76, 2]].forEach(function (st) {
                 svg.appendChild(svgEl('circle', { cx: st[0], cy: st[1], r: st[2], fill: '#fef3c7', opacity: '0.85' }));
               });
-              svg.appendChild(svgEl('path', { d: 'M-10 355 Q110 305 220 348 T410 330 L410 520 L-10 520 Z', fill: '#f1f5f9', opacity: '0.24' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 398 Q135 362 275 396 T410 382 L410 520 L-10 520 Z', fill: '#e2e8f0', opacity: '0.3' }));
-              [{ x: 38, y: 392 }, { x: 356, y: 390 }].forEach(function (cn) {
-                svg.appendChild(svgEl('path', { d: 'M' + cn.x + ' ' + cn.y + ' L' + cn.x + ' ' + (cn.y - 44) + ' Q' + cn.x + ' ' + (cn.y - 60) + ' ' + (cn.x + 14) + ' ' + (cn.y - 54), fill: 'none', stroke: '#f8fafc', 'stroke-width': 7, 'stroke-linecap': 'round' }));
-                svg.appendChild(svgEl('path', { d: 'M' + cn.x + ' ' + cn.y + ' L' + cn.x + ' ' + (cn.y - 44) + ' Q' + cn.x + ' ' + (cn.y - 60) + ' ' + (cn.x + 14) + ' ' + (cn.y - 54), fill: 'none', stroke: '#dc2626', 'stroke-width': 7, 'stroke-dasharray': '6 8', 'stroke-linecap': 'round' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 520 Q320 450 660 512 T1220 488 L1220 760 L-20 760 Z', fill: '#f1f5f9', opacity: '0.24' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 590 Q390 540 820 586 T1220 568 L1220 760 L-20 760 Z', fill: '#e2e8f0', opacity: '0.32' }));
+              [{ x: 140, y: 590 }, { x: 1040, y: 586 }].forEach(function (cn) {
+                svg.appendChild(svgEl('path', { d: 'M' + cn.x + ' ' + cn.y + ' L' + cn.x + ' ' + (cn.y - 68) + ' Q' + cn.x + ' ' + (cn.y - 94) + ' ' + (cn.x + 22) + ' ' + (cn.y - 86), fill: 'none', stroke: '#f8fafc', 'stroke-width': 10, 'stroke-linecap': 'round' }));
+                svg.appendChild(svgEl('path', { d: 'M' + cn.x + ' ' + cn.y + ' L' + cn.x + ' ' + (cn.y - 68) + ' Q' + cn.x + ' ' + (cn.y - 94) + ' ' + (cn.x + 22) + ' ' + (cn.y - 86), fill: 'none', stroke: '#dc2626', 'stroke-width': 10, 'stroke-dasharray': '9 12', 'stroke-linecap': 'round' }));
               });
-              [{ x: 92, y: 344, w: 56, h: 44 }, { x: 168, y: 330, w: 66, h: 56 }, { x: 256, y: 348, w: 52, h: 40 }].forEach(function (hs) {
+              [{ x: 310, y: 505, w: 84, h: 66 }, { x: 540, y: 486, w: 104, h: 86 }, { x: 790, y: 512, w: 78, h: 60 }].forEach(function (hs) {
                 var hg = svgEl('g', { transform: 'translate(' + hs.x + ',' + hs.y + ')' });
-                hg.appendChild(svgEl('rect', { x: 0, y: 12, width: hs.w, height: hs.h, rx: 3, fill: '#78350f', stroke: '#fef3c7', 'stroke-width': 1.2 }));
-                hg.appendChild(svgEl('polygon', { points: '-6,14 ' + (hs.w * 0.5) + ',-12 ' + (hs.w + 6) + ',14', fill: '#f8fafc' }));
-                hg.appendChild(svgEl('rect', { x: hs.w * 0.2, y: 24, width: 12, height: 12, rx: 2, fill: '#fde047' }));
-                hg.appendChild(svgEl('rect', { x: hs.w * 0.6, y: 24, width: 12, height: 12, rx: 2, fill: '#fbbf24' }));
+                hg.appendChild(svgEl('rect', { x: 0, y: 18, width: hs.w, height: hs.h, rx: 4, fill: '#78350f', stroke: '#fef3c7', 'stroke-width': 1.8 }));
+                hg.appendChild(svgEl('polygon', { points: '-8,20 ' + (hs.w * 0.5) + ',-18 ' + (hs.w + 8) + ',20', fill: '#f8fafc' }));
+                hg.appendChild(svgEl('rect', { x: hs.w * 0.2, y: 34, width: 18, height: 18, rx: 2, fill: '#fde047' }));
+                hg.appendChild(svgEl('rect', { x: hs.w * 0.6, y: 34, width: 18, height: 18, rx: 2, fill: '#fbbf24' }));
                 svg.appendChild(hg);
               });
             } else if (xmasIdx === 3) {
               addLinearGrad(defs, 'skyX3', [['0%', '#06091e'], ['55%', '#1e1b4b'], ['100%', '#312e81']]);
-              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX3)' }));
-              svg.appendChild(svgEl('circle', { cx: 205, cy: 142, r: 58, fill: '#fef9c3', opacity: '0.18' }));
-              svg.appendChild(svgEl('circle', { cx: 205, cy: 142, r: 34, fill: '#fef9c3', opacity: '0.92' }));
-              var sl = svgEl('g', { transform: 'translate(132, 128) scale(0.95)' });
+              svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyX3)' }));
+              svg.appendChild(svgEl('circle', { cx: 610, cy: 205, r: 92, fill: '#fef9c3', opacity: '0.18' }));
+              svg.appendChild(svgEl('circle', { cx: 610, cy: 205, r: 52, fill: '#fef9c3', opacity: '0.92' }));
+              var sl = svgEl('g', { transform: 'translate(510, 185) scale(1.4)' });
               sl.appendChild(svgEl('path', { d: 'M12 22 L42 22 Q48 22 48 16 L44 10 L32 10 L30 16 L18 16 Z', fill: '#020617' }));
               sl.appendChild(svgEl('path', { d: 'M8 26 L50 26', stroke: '#020617', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
               sl.appendChild(svgEl('line', { x1: 48, y1: 14, x2: 122, y2: 14, stroke: '#020617', 'stroke-width': 1.2 }));
@@ -1292,21 +1249,21 @@
               });
               sl.appendChild(svgEl('circle', { cx: 130, cy: 9, r: 2.2, fill: '#ef4444' }));
               svg.appendChild(sl);
-              svg.appendChild(svgEl('path', { d: 'M-10 420 L48 378 L108 420 L108 520 L-10 520 Z', fill: '#0f172a' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 420 L48 378 L108 420', fill: 'none', stroke: '#f8fafc', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
-              svg.appendChild(svgEl('path', { d: 'M120 410 L195 362 L272 410 L272 520 L120 520 Z', fill: '#1e293b' }));
-              svg.appendChild(svgEl('path', { d: 'M120 410 L195 362 L272 410', fill: 'none', stroke: '#f8fafc', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
-              svg.appendChild(svgEl('path', { d: 'M280 422 L345 382 L410 422 L410 520 L280 520 Z', fill: '#0f172a' }));
-              svg.appendChild(svgEl('path', { d: 'M280 422 L345 382 L410 422', fill: 'none', stroke: '#f8fafc', 'stroke-width': 5, 'stroke-linejoin': 'round' }));
-              [[34, 434], [62, 434], [176, 424], [206, 424], [326, 438], [354, 438]].forEach(function (w) {
-                svg.appendChild(svgEl('rect', { x: w[0], y: w[1], width: 12, height: 14, rx: 1, fill: '#fde047', opacity: '0.88' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 620 L140 555 L320 620 L320 760 L-20 760 Z', fill: '#0f172a' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 620 L140 555 L320 620', fill: 'none', stroke: '#f8fafc', 'stroke-width': 7, 'stroke-linejoin': 'round' }));
+              svg.appendChild(svgEl('path', { d: 'M360 605 L585 535 L815 605 L815 760 L360 760 Z', fill: '#1e293b' }));
+              svg.appendChild(svgEl('path', { d: 'M360 605 L585 535 L815 605', fill: 'none', stroke: '#f8fafc', 'stroke-width': 7, 'stroke-linejoin': 'round' }));
+              svg.appendChild(svgEl('path', { d: 'M845 620 L1035 562 L1220 620 L1220 760 L845 760 Z', fill: '#0f172a' }));
+              svg.appendChild(svgEl('path', { d: 'M845 620 L1035 562 L1220 620', fill: 'none', stroke: '#f8fafc', 'stroke-width': 7, 'stroke-linejoin': 'round' }));
+              [[110, 640], [180, 640], [540, 625], [610, 625], [980, 645], [1050, 645]].forEach(function (w) {
+                svg.appendChild(svgEl('rect', { x: w[0], y: w[1], width: 18, height: 22, rx: 2, fill: '#fde047', opacity: '0.88' }));
               });
             } else {
               addLinearGrad(defs, 'skyX4', [['0%', '#050b18'], ['58%', '#0e223d'], ['100%', '#173854']]);
-              svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyX4)' }));
-              svg.appendChild(svgEl('path', { d: 'M-10 410 Q120 390 250 406 T410 398 L410 520 L-10 520 Z', fill: '#e2e8f0', opacity: '0.26' }));
-              svg.appendChild(svgEl('ellipse', { cx: 200, cy: 432, rx: 130, ry: 22, fill: '#fde047', opacity: '0.16' }));
-              var tree = svgEl('g', { transform: 'translate(200, 396)' });
+              svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyX4)' }));
+              svg.appendChild(svgEl('path', { d: 'M-20 610 Q360 580 740 604 T1220 590 L1220 760 L-20 760 Z', fill: '#e2e8f0', opacity: '0.26' }));
+              svg.appendChild(svgEl('ellipse', { cx: 600, cy: 642, rx: 320, ry: 32, fill: '#fde047', opacity: '0.16' }));
+              var tree = svgEl('g', { transform: 'translate(600, 585) scale(1.45)' });
               tree.appendChild(svgEl('rect', { x: -12, y: 12, width: 24, height: 26, fill: '#451a03' }));
               tree.appendChild(svgEl('polygon', { points: '0,-168 -42,-98 42,-98', fill: '#047857' }));
               tree.appendChild(svgEl('polygon', { points: '0,-122 -64,-38 64,-38', fill: '#065f46' }));
@@ -1324,25 +1281,25 @@
 
           if (theme === 'sunset') {
             addLinearGrad(defs, 'skyS', [['0%', '#3b1f47'], ['50%', '#9d3c5f'], ['100%', '#f59e0b']]);
-            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyS)' }));
-            svg.appendChild(svgEl('circle', { cx: 200, cy: 265, r: 54, fill: '#fde68a', opacity: '0.85' }));
-            svg.appendChild(svgEl('path', { d: 'M-10 340 Q100 280 210 330 T410 315 L410 520 L-10 520 Z', fill: '#4c1d45', opacity: '0.78' }));
+            svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyS)' }));
+            svg.appendChild(svgEl('circle', { cx: 600, cy: 400, r: 95, fill: '#fde68a', opacity: '0.85' }));
+            svg.appendChild(svgEl('path', { d: 'M-20 510 Q320 420 640 495 T1220 470 L1220 760 L-20 760 Z', fill: '#4c1d45', opacity: '0.78' }));
           } else if (theme === 'alpine') {
             addLinearGrad(defs, 'skyA', [['0%', '#0f2027'], ['55%', '#203a43'], ['100%', '#2c5364']]);
-            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyA)' }));
-            svg.appendChild(svgEl('path', { d: 'M-10 335 L85 215 L170 320 L255 188 L355 315 L410 250 L410 520 L-10 520 Z', fill: '#1c3342', opacity: '0.92' }));
+            svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyA)' }));
+            svg.appendChild(svgEl('path', { d: 'M-20 500 L250 320 L510 475 L770 280 L1050 470 L1220 375 L1220 760 L-20 760 Z', fill: '#1c3342', opacity: '0.92' }));
           } else if (theme === 'autumn') {
             addLinearGrad(defs, 'skyAu', [['0%', '#2c1810'], ['55%', '#7c2d12'], ['100%', '#d97706']]);
-            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyAu)' }));
-            svg.appendChild(svgEl('path', { d: 'M-10 345 Q95 290 215 335 T410 315 L410 520 L-10 520 Z', fill: '#431407', opacity: '0.82' }));
+            svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyAu)' }));
+            svg.appendChild(svgEl('path', { d: 'M-20 515 Q290 435 640 500 T1220 475 L1220 760 L-20 760 Z', fill: '#431407', opacity: '0.82' }));
           } else if (theme === 'aurora') {
             addLinearGrad(defs, 'skyAr', [['0%', '#050816'], ['60%', '#0b1e2d'], ['100%', '#092f29']]);
-            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyAr)' }));
-            svg.appendChild(svgEl('path', { d: 'M-10 170 Q120 90 230 160 T410 110 L410 215 Q260 155 150 225 T-10 205 Z', fill: '#10b981', opacity: '0.2' }));
+            svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyAr)' }));
+            svg.appendChild(svgEl('path', { d: 'M-40 255 Q340 135 680 240 T1240 165 L1240 315 Q780 225 450 330 T-40 300 Z', fill: '#10b981', opacity: '0.2' }));
           } else {
             addLinearGrad(defs, 'skyM', [['0%', '#0b3a2e'], ['55%', '#0f513d'], ['100%', '#062c22']]);
-            svg.appendChild(svgEl('rect', { width: 400, height: 520, fill: 'url(#skyM)' }));
-            svg.appendChild(svgEl('path', { d: 'M-10 350 Q110 295 230 340 T410 322 L410 520 L-10 520 Z', fill: '#064e3b', opacity: '0.72' }));
+            svg.appendChild(svgEl('rect', { width: 1200, height: 760, fill: 'url(#skyM)' }));
+            svg.appendChild(svgEl('path', { d: 'M-20 520 Q340 440 690 505 T1220 482 L1220 760 L-20 760 Z', fill: '#064e3b', opacity: '0.72' }));
           }
           container.appendChild(svg);
         }
@@ -1407,7 +1364,7 @@
         }
 
         // ==========================================
-        // PERSISTENCE (THEME, XMAS, BEST, STREAK, ROUNDS)
+        // PERSISTENCE
         // ==========================================
         function applyTheme(mode) {
           var next = mode === 'light' ? 'light' : 'dark';
@@ -1470,7 +1427,7 @@
           if (fairyLightsEl) {
             fairyLightsEl.innerHTML = '';
             var colors = ['b-red', 'b-grn', 'b-gold', 'b-ice'];
-            for (var i = 0; i < 16; i++) {
+            for (var i = 0; i < 22; i++) {
               var b = document.createElement('span');
               b.className = 'bulb ' + colors[i % colors.length];
               fairyLightsEl.appendChild(b);
@@ -1478,16 +1435,16 @@
           }
           if (snowLayerEl) {
             snowLayerEl.innerHTML = '';
-            for (var j = 0; j < 22; j++) {
+            for (var j = 0; j < 26; j++) {
               var f = document.createElement('span');
               f.className = 'snowflake';
-              var size = 2.5 + Math.random() * 4;
+              var size = 2.5 + Math.random() * 4.5;
               f.style.width = size.toFixed(1) + 'px';
               f.style.height = size.toFixed(1) + 'px';
               f.style.left = (Math.random() * 100).toFixed(1) + '%';
               f.style.animationDuration = (7 + Math.random() * 8).toFixed(2) + 's';
               f.style.animationDelay = (-Math.random() * 12).toFixed(2) + 's';
-              f.style.setProperty('--sway', (10 + Math.random() * 20).toFixed(1) + 'px');
+              f.style.setProperty('--sway', (10 + Math.random() * 24).toFixed(1) + 'px');
               snowLayerEl.appendChild(f);
             }
           }
@@ -1497,10 +1454,9 @@
           var st = STAGES[stageIndex];
           if (xmasOn) {
             var xmasIdx = Math.floor(roundsCompleted / 5) % 5;
-            var roundInScene = (roundsCompleted % 5) + 1;
-            stageBadgeEl.textContent = XMAS_SCENES[xmasIdx] + ' · Round ' + roundInScene + '/5';
+            scenePillEl.textContent = XMAS_SCENES[xmasIdx];
           } else {
-            stageBadgeEl.textContent = st.name;
+            scenePillEl.textContent = st.name;
           }
           renderSceneBackdrop(sceneBgEl, st.theme);
         }
@@ -1672,13 +1628,13 @@
 
         function computeMetrics() {
           var rect = boardAreaEl.getBoundingClientRect();
-          var w = Math.max(260, rect.width);
+          var w = Math.max(280, rect.width);
           var h = Math.max(200, rect.height);
-          var cardW = Math.floor(Math.min((w - 16) / 7.2, (h - 30) / 3.4, 62));
+          var cardW = Math.floor(Math.min((w - 24) / 10.2, (h - 24) / 3.4, 78));
           var cardH = Math.round(cardW * 1.38);
           var stepX = (w - cardW - 12) / 9;
-          var stepY = Math.min(cardH * 0.56, (h - cardH - 28) / 3);
-          var startY = Math.max(24, (h - (stepY * 3 + cardH)) * 0.5 + 8);
+          var stepY = Math.min(cardH * 0.56, (h - cardH - 16) / 3);
+          var startY = Math.max(4, (h - (stepY * 3 + cardH)) * 0.5);
           document.documentElement.style.setProperty('--card-w', cardW + 'px');
           document.documentElement.style.setProperty('--card-h', cardH + 'px');
           return { cardW: cardW, cardH: cardH, stepX: stepX, stepY: stepY, startX: 6, startY: startY };
@@ -1688,13 +1644,12 @@
           var roundInScene = (roundsCompleted % 5) + 1;
           stageValEl.textContent = (stageIndex + 1) + '/' + STAGES.length + (xmasOn ? ' · R' + roundInScene + '/5' : '');
           scoreEl.textContent = score.toLocaleString();
-          streakEl.textContent = Math.min(5, Math.max(0, streak)) + 'x';
           bestEl.textContent = best.toLocaleString();
 
-          // Live Streak-to-10 Tracker
           var isBonusTier = streak >= 10;
           var cycleFill = streak === 0 ? 0 : (streak % 10 === 0 ? 10 : streak % 10);
-          streakCountText.textContent = 'STREAK: ' + streak + ' / ' + (Math.floor(Math.max(0, streak - 1) / 10) + 1) * 10;
+          var nextTarget = (Math.floor(Math.max(0, streak - 1) / 10) + 1) * 10;
+          streakCountText.textContent = streak + '/' + nextTarget;
           streakCountText.classList.toggle('is-bonus', isBonusTier);
           streakLongestText.textContent = 'LONGEST: ' + bestStreak;
           for (var i = 0; i < pipEls.length; i++) {
@@ -1702,7 +1657,6 @@
             pipEls[i].classList.toggle('bonus-tier', isBonusTier && i < cycleFill);
           }
 
-          // Do-Over Button & Badge
           var canUndo = undoStack.length > 0 && doOversLeft > 0;
           btnUndo.disabled = !canUndo;
           btnOverlayUndo.disabled = !canUndo;
@@ -1841,7 +1795,7 @@
             var t = Math.min(1, (now - startTime) / duration);
             var ease = 1 - Math.pow(1 - t, 3);
             var x = dx * ease;
-            var arc = -Math.sin(t * Math.PI) * 72;
+            var arc = -Math.sin(t * Math.PI) * 76;
             var y = dy * ease + arc;
             var scale = 1 + Math.sin(t * Math.PI) * 0.18;
             var rotY = Math.sin(t * Math.PI) * 180;
@@ -1872,7 +1826,7 @@
                 toRect.width * 0.9
               );
               if (popupText) {
-                spawnPopup(popupText, toRect.left + toRect.width * 0.5, toRect.top - 8);
+                spawnPopup(popupText, toRect.left + toRect.width * 0.5, toRect.top - 10);
               }
             }
           }
@@ -1917,7 +1871,7 @@
           launchCardFlipFlight(card, fromRect, toRect, '+' + pts + (mult > 1 ? ' (' + mult + 'x)' : ''));
           if (earnedDoOver) {
             var uRect = btnUndo.getBoundingClientRect();
-            spawnPopup('+1 DO-OVER! ↶', uRect.left + uRect.width * 0.5, uRect.top - 12);
+            spawnPopup('+1 DO-OVER! ↶', uRect.left + uRect.width * 0.5, uRect.top - 14);
           }
 
           renderAll();
