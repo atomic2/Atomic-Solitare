@@ -1,7 +1,8 @@
 {
   "name": "ATOMIC 2 GAMES",
   "short_name": "TriPeaks",
-  "start_url": "./solitare.html",
+  "start_url": "./index.html",
+  "scope": "./",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#07080c",
