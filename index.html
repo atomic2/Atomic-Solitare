@@ -778,6 +778,7 @@
   </div>
 
   <script>
+
     (function () {
       'use strict';
 
@@ -1318,6 +1319,11 @@
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGame);
       else initGame();
     })();
+      if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
   </script>
 </body>
 </html>
