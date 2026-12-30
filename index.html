@@ -97,11 +97,14 @@
       padding: 0;
       width: 100%;
       height: 100%;
-      min-height: 100vh;
+      height: 100dvh;
+      position: fixed;
+      inset: 0;
       overflow: hidden;
       overscroll-behavior: none;
       touch-action: none;
       -ms-touch-action: none;
+      -webkit-text-size-adjust: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
       background-color: var(--bg-outer);
       color: var(--text-main);
@@ -889,6 +892,7 @@
         var stageIndex = 0, roundsCompleted = 0, peaks = [], stock = [], waste = [];
         var score = 0, best = 0, bestStreak = 0, streak = 0, doOversLeft = 1, maxStreakRewarded = 0;
         var undoStack = [], gameOver = false, soundOn = true, xmasOn = true, audioCtx = null, dragState = null;
+        var dragRaf = null, pendingDragX = 0, pendingDragY = 0;
         var resizeTimer = null, lastFsToggleAt = 0, lastSizeKey = '';
 
         function svgEl(tag, attrs) {
@@ -1221,14 +1225,22 @@
             dragState.el.style.opacity = '0.28';
           }
           if (dragState.dragging && dragState.proxy) {
-            var mx = e.clientX - dragState.offsetX;
-            var my = e.clientY - dragState.offsetY;
-            dragState.proxy.style.transform = 'translate3d(' + mx.toFixed(1) + 'px,' + my.toFixed(1) + 'px,0)';
+            pendingDragX = e.clientX - dragState.offsetX;
+            pendingDragY = e.clientY - dragState.offsetY;
+            if (!dragRaf) {
+              var proxyRef = dragState.proxy;
+              dragRaf = requestAnimationFrame(function () {
+                dragRaf = null;
+                if (proxyRef && proxyRef.isConnected) {
+                  proxyRef.style.transform = 'translate3d(' + pendingDragX.toFixed(1) + 'px,' + pendingDragY.toFixed(1) + 'px,0)';
+                }
+              });
+            }
           }
         }
 
         function onPointerUp(e) {
-          if (e && e.cancelable) e.preventDefault();
+          if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = null; }
           if (!dragState || (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
           var st = dragState;
           dragState = null;
@@ -1318,6 +1330,21 @@
 
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGame);
       else initGame();
+    })();
+
+    (() => {
+      let lastTap = 0;
+      document.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastTap <= 300) e.preventDefault();
+        lastTap = now;
+      }, { passive: false });
+
+      document.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+
+      document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
     })();
 
     if ('serviceWorker' in navigator) {
