@@ -860,6 +860,7 @@
         var sceneBadgeEl = document.getElementById('scene-badge');
         var sceneBgEl = document.getElementById('scene-bg');
         var boardAreaEl = document.getElementById('board-area');
+        var appShellEl = document.querySelector('.app-shell');
         var stockBoxEl = document.getElementById('stock-box');
         var wasteBoxEl = document.getElementById('waste-box');
         var dockEl = document.querySelector('.dock');
@@ -894,6 +895,15 @@
         var undoStack = [], gameOver = false, soundOn = true, xmasOn = true, audioCtx = null, dragState = null;
         var dragRaf = null, pendingDragX = 0, pendingDragY = 0;
         var resizeTimer = null, lastFsToggleAt = 0, lastSizeKey = '';
+
+        function blockMultiTouch(e) {
+          if (e.touches && e.touches.length > 1) {
+            e.preventDefault();
+          }
+        }
+
+        if (appShellEl) appShellEl.addEventListener('touchstart', blockMultiTouch, { passive: false });
+        if (boardAreaEl) boardAreaEl.addEventListener('touchstart', blockMultiTouch, { passive: false });
 
         function svgEl(tag, attrs) {
           var el = document.createElementNS(SVG_NS, tag);
@@ -1334,6 +1344,10 @@
 
     (() => {
       let lastTap = 0;
+      document.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches.length > 1) e.preventDefault();
+      }, { passive: false });
+
       document.addEventListener('touchend', (e) => {
         const now = Date.now();
         if (now - lastTap <= 300) e.preventDefault();
