@@ -32,6 +32,32 @@
       --card-black: #0f172a;
       --back-border: rgba(148, 163, 184, 0.52);
     }
+    .install-btn {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+  background: rgba(14, 19, 31, 0.92);
+  color: #f8fafc;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  touch-action: manipulation;
+}
+.install-btn:active {
+  transform: scale(0.96);
+}
+.install-btn.hidden {
+  display: none;
+}
 
     html[data-theme="light"] {
       color-scheme: light;
@@ -760,9 +786,9 @@
         </div>
 
         <div class="dock-right">
-          <button id="btn-dock-fullscreen" type="button" class="fs-dock-btn" title="Enter Fullscreen" aria-label="Toggle Fullscreen">
-            <span id="fs-dock-icon" class="fs-icon" aria-hidden="true">⛶</span>
-            <span id="fs-dock-label" class="fs-text">FULL</span>
+          <button id="installBtn" class="install-btn" type="button" aria-label="Add to Home Screen">
+          <span class="install-icon">📲</span>
+          <span>ADD TO HOME</span>
           </button>
         </div>
       </footer>
@@ -1325,6 +1351,52 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     });
   }
+  (() => {
+    const installBtn = document.getElementById('installBtn');
+    if (!installBtn) return;
+
+    let deferredPrompt = null;
+
+    const isStandalone =
+      window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.navigator.standalone === true;
+
+    if (isStandalone) {
+      installBtn.classList.add('hidden');
+      return;
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.classList.remove('hidden');
+    });
+
+    window.addEventListener('appinstalled', () => {
+      deferredPrompt = null;
+      installBtn.classList.add('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+          installBtn.classList.add('hidden');
+        }
+        deferredPrompt = null;
+        return;
+      }
+
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isIOS) {
+        alert('To install: tap the Share button (box with arrow) at the bottom of Safari, then tap "Add to Home Screen".');
+      } else {
+        alert('To install: tap the browser menu (⋮) and choose "Install app" or "Add to Home screen".');
+      }
+    });
+  })();
   </script>
 </body>
 </html>
