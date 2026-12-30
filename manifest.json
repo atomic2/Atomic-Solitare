@@ -1,10 +1,15 @@
 {
   "name": "ATOMIC 2 GAMES",
   "short_name": "TriPeaks",
-  "start_url": "./index.html",
-  "scope": "./",
+  "id": "/Atomic-Solitare/",
+  "start_url": "/Atomic-Solitare/index.html",
+  "scope": "/Atomic-Solitare/",
   "display": "fullscreen",
   "orientation": "landscape",
   "background_color": "#07080c",
-  "theme_color": "#0e131f"
+  "theme_color": "#0e131f",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
 }
